@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "quartile",
   "display_name": "Quartile",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "description": "Write at Q1. Keep every number. Checks for business and economics manuscripts: meaning guard, simulated review committee, statistics validated against R, references, local library, paper history and file properties.",
   "long_description": "Quartile checks academic manuscripts without changing their science. verify_rewrite blocks any revision that adds or changes numbers, citations, protected constructs, names or causal claims. check_statistics recomputes p-values from reported t, F, r, chi-square and z, and checks coefficient/SE against reported t, p and significance stars. analyze_manuscript and desk_screen run the five usual desk-rejection checks. Results appear as an interactive Quartile card. All checks run locally on your computer; nothing is sent anywhere. The optional full-text corpus (a private folder, for example in Google Drive) lets Quartile learn section-level patterns from up to 500 open-access Q1 papers; it is used for patterns only and every inspired rewrite is checked for copied wording.",
   "author": {
@@ -100,6 +100,10 @@
     {
       "name": "corpus_originality",
       "description": "Flags any sentence that shares 8 or more consecutive words with a paper in the corpus."
+    },
+    {
+      "name": "house_style",
+      "description": "Checks a text against an opt-in house style profile (alavi-editor: the editor's style from SLR1), with sentence-length and semicolon measures."
     },
     {
       "name": "integrity_screen",

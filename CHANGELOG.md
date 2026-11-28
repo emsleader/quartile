@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.22.0 (2026-11-28)
+- New tool `house_style` and the first opt-in house style profile, `alavi-editor` (`rulebook/house/alavi-editor.yaml`): the style of S. M. Alavi's editor, taken by the author from the editor's text and 110 edits to SLR1. Ten rules, each with positive and negative test files (`tests/house/`): stock connectives (`HSE-CONN-01`), missing serial comma (`HSE-SERIAL-01`, low confidence), spaced dashes (`HSE-DASH-01`), American spelling (`HSE-BRIT-01`), 'and' inside a parenthetical citation (`HSE-CITE-01`), '&' in a narrative citation (`HSE-CITE-02`), a numeral at the start of a sentence (`HSE-NUM-01`), counts from one to nine as digits (`HSE-NUM-02`, low confidence), prove or demonstrate (`HSE-VERB-01`) and a short word blacklist (`HSE-WORD-01`). Also reports mean sentence length against the profile (about 25 words, usually 14 to 32) and semicolons per 1,000 words.
+- House rules are opt-in: they live in `rulebook/house/` and are not loaded by `committee_review`, `style_check` or the default rulebook.
+
 ## 0.21.0 (2026-11-26)
 - New tool `factory_run`: the Research Factory. One paper moves through ten stages in order: 0 brief, 1 novelty scan, 2 evidence base, 3 ledger and numbers, 4 draft, 5 verification, 6 voice and pattern control, 7 internal committee, 8 submission pack, 9 memory. Actions `start`, `run`, `approve`, `status`, `reopen`, `list`, `stages`.
   - Each stage runs its Quartile checks (`evidence_ledger` and `number_registry` at Stage 3; `verify_references_live` with `live: true`, `claim_audit` and `check_statistics` at Stage 5; `ai_style_check` against the targets at Stage 6; `committee_review` at Stage 7; `file_check` and the quality gates at Stage 8) and stops at its human gate. Only Stage 6 has no human gate: it passes when the pattern score is in the low band and the mean sentence length is 21 to 27 words.
