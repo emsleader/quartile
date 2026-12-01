@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "quartile",
   "display_name": "Quartile",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "description": "Write at Q1. Keep every number. Checks for business and economics manuscripts: meaning guard, simulated review committee, statistics validated against R, references, local library, paper history and file properties.",
   "long_description": "Quartile checks academic manuscripts without changing their science. verify_rewrite blocks any revision that adds or changes numbers, citations, protected constructs, names or causal claims. check_statistics recomputes p-values from reported t, F, r, chi-square and z, and checks coefficient/SE against reported t, p and significance stars. analyze_manuscript and desk_screen run the five usual desk-rejection checks. Results appear as an interactive Quartile card. All checks run locally on your computer; nothing is sent anywhere. The optional full-text corpus (a private folder, for example in Google Drive) lets Quartile learn section-level patterns from up to 500 open-access Q1 papers; it is used for patterns only and every inspired rewrite is checked for copied wording.",
   "author": {
@@ -123,11 +123,11 @@
     },
     {
       "name": "prose_check",
-      "description": "Offline check of redundancy (Garner), wordy phrases, needless word variants, clich\u00e9s, intensifiers and repeated words, with Flesch, Flesch-Kincaid and Gunning fog readability."
+      "description": "Offline check of redundancy (Garner), wordy phrases, needless word variants, clichés, intensifiers and repeated words, with Flesch, Flesch-Kincaid and Gunning fog readability."
     },
     {
       "name": "run_statistics",
-      "description": "Runs fixed, open statistical procedures in R on a dataset (CSV, Excel .xlsx or SPSS .sav): descriptives, frequencies, crosstab with chi-square/Fisher and Cram\u00e9r's V, t-tests (independent with Welch, Student, Levene an..."
+      "description": "Runs fixed, open statistical procedures in R on a dataset (CSV, Excel .xlsx or SPSS .sav): descriptives, frequencies, crosstab with chi-square/Fisher and Cramér's V, t-tests (independent with Welch, Student, Levene an..."
     },
     {
       "name": "survey_plan",
@@ -307,7 +307,55 @@
     },
     {
       "name": "style_check",
-      "description": "Style findings for a manuscript: passive voice, readability, wordy phrases, clich\u00e9s, intensifiers, repeated words, very long sentences, and distance from the measured Q1 abstract profile."
+      "description": "Style findings for a manuscript: passive voice, readability, wordy phrases, clichés, intensifiers, repeated words, very long sentences, and distance from the measured Q1 abstract profile."
+    },
+    {
+      "name": "academic_revision",
+      "description": "Revises a text under the author's profile with every change checked by the integrity layer and logged; paragraph decisions KEEP, CLEAN, RECONSTRUCT, REVIEW, LOCK."
+    },
+    {
+      "name": "author_context_select",
+      "description": "Returns only the author-profile entries and effective rules that apply to a task, after precedence (instruction > journal > integrity > paper override > profile)."
+    },
+    {
+      "name": "author_profile_load",
+      "description": "Loads the author's active (or a given) profile version from the local Quartile folder, with export and history."
+    },
+    {
+      "name": "author_profile_update",
+      "description": "Creates, updates, imports, overrides per paper, rolls back, switches off or deletes the author profile; every change is a new version."
+    },
+    {
+      "name": "author_voice_review",
+      "description": "Per-paragraph notes and editorial decisions against the author's profile; suggestions only."
+    },
+    {
+      "name": "authorship_provenance",
+      "description": "Dated record of who did what to a document, with a SHA-256 per stage, to support a truthful disclosure."
+    },
+    {
+      "name": "calibrate_profile",
+      "description": "Baselines per language and genre from labelled original-author samples only, with a 20% hold-out test."
+    },
+    {
+      "name": "detector_reliability",
+      "description": "Reliability of AI-text detectors on texts of known origin: accuracy, false positives, stability and agreement. No feature attributions."
+    },
+    {
+      "name": "revision_approve",
+      "description": "The author approves or rejects proposed edits (new claims, examples, citations, substantive changes)."
+    },
+    {
+      "name": "revision_audit",
+      "description": "Shows every unit of a revision: original, revised, reason, profile version, verification and approval status."
+    },
+    {
+      "name": "revision_rollback",
+      "description": "Undoes a revision, whole or unit by unit."
+    },
+    {
+      "name": "scientific_integrity_check",
+      "description": "Blocking integrity check of a revision (numbers, citations, entities, terms, negation, hedges, claim strength) or of a translation's argument order."
     }
   ],
   "prompts": [

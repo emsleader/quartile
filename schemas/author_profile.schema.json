@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/emsleader/quartile/schemas/author_profile.schema.json",
+  "title": "Quartile AuthorProfile (one version)",
+  "type": "object",
+  "required": ["author_id", "version", "created", "reason", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "author_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,60}$" },
+    "version": { "type": "integer", "minimum": 1 },
+    "created": { "type": "string" },
+    "reason": { "type": "string" },
+    "parent_version": { "type": ["integer", "null"] },
+    "disabled": { "type": "boolean" },
+    "entries": { "type": "array", "items": { "$ref": "#/definitions/entry" } },
+    "baselines": { "type": "object", "additionalProperties": { "type": "object" } },
+    "calibration": { "type": ["object", "null"] }
+  },
+  "definitions": {
+    "entry": {
+      "type": "object",
+      "required": ["id", "field", "value", "source", "date", "verification_status", "scope", "confidence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" },
+        "field": { "enum": ["confirmed_biography", "expertise", "research_portfolio", "intellectual_preferences", "argumentation_patterns", "genre_preferences", "multilingual_examples", "editorial_rules", "protected_terms", "author_decisions"] },
+        "title": { "type": "string" },
+        "value": { "type": "string", "minLength": 1 },
+        "check": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "type": { "enum": ["avoid", "prefer", "spelling", "person"] },
+            "pattern": { "type": "string" },
+            "replacement": { "type": "string" },
+            "variant": { "enum": ["british", "american"] },
+            "person": { "enum": ["I", "we"] }
+          },
+          "required": ["type"]
+        },
+        "source": { "type": "string", "minLength": 1 },
+        "date": { "type": "string" },
+        "verification_status": { "enum": ["confirmed", "instructed", "observed", "provisional"] },
+        "scope": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "genre": { "enum": ["academic", "business", "correspondence", "spoken"] },
+            "language": { "type": "string" },
+            "section": { "type": "string" },
+            "paper_type": { "type": "string" },
+            "audience": { "type": "string" }
+          }
+        },
+        "confidence": { "enum": ["high", "medium", "low"] },
+        "private": { "type": "boolean" },
+        "disabled": { "type": "boolean" }
+      }
+    }
+  }
+}

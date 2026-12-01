@@ -6,6 +6,7 @@ mkdir -p "$OUT/server/mcp" "$OUT/server/data"
 cp -r "$ROOT/core" "$OUT/server/"
 [ -d "$ROOT/rulebook" ] && cp -r "$ROOT/rulebook" "$OUT/server/"
 [ -d "$ROOT/tools" ] && cp -r "$ROOT/tools" "$OUT/server/"
+[ -d "$ROOT/schemas" ] && cp -r "$ROOT/schemas" "$OUT/server/"
 cp "$ROOT/mcp/server.js" "$ROOT/mcp/corpus.js" "$ROOT/mcp/widget.html" "$OUT/server/mcp/"
 cp "$ROOT/package.json" "$ROOT/package-lock.json" "$OUT/server/"
 cp "$ROOT"/data/*.json "$ROOT/data/README.md" "$OUT/server/data/" 2>/dev/null || true
