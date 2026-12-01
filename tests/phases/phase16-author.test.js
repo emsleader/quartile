@@ -201,7 +201,7 @@ assert.equal((await si.handler({ original: "Size is associated with growth (Smit
 assert.equal((await si.handler({ source_text: fa, translation: swapped })).pass, false);
 
 // ---------- optional AI signal: diagnostic, not fitted, no local model by default ----------
-const AS = (await import("../../core/aisignal.js")).default;
+const AS = (await import("../../core/detector/aisignal.js")).default;
 const sg = await AS.signal("We screened the records. Most firms did not apply. The evidence is descriptive only, and the sample is small.", { perplexity: true });
 assert.equal(sg.diagnostic_only, true); assert.equal(sg.fitted, false); assert.equal(sg.local_model.available, false);
 assert.ok(sg.features.burstiness >= -1 && sg.features.burstiness <= 1);
@@ -216,7 +216,7 @@ const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.name
 const code = ["core", "tools", "mcp", "scripts"].flatMap(d => walk(path.join(root, d))).map(f => [f, fs.readFileSync(f, "utf8")]);
 for (const [f, src] of code.filter(([f]) => /core\/author\/|tools\/(academic_revision|revision_|author_|calibrate_profile|scientific_integrity_check|authorship_provenance)/.test(f)))
   assert.ok(!/aistyle|aisignal|ai_style|perplexity/.test(src), `${f} must not use the AI-signal`);
-const sig = fs.readFileSync(path.join(root, "core/aisignal.js"), "utf8");
+const sig = fs.readFileSync(path.join(root, "core/detector/aisignal.js"), "utf8");
 assert.ok(!/import .*(revise|apply|fixSentence|proofread)/.test(sig) && !/\bwhile\s*\(/.test(sig), "aisignal is diagnostic only");
 for (const [f, src] of code) {
   // no loop that rewrites text and re-scores it against a detector

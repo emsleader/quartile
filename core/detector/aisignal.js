@@ -11,9 +11,9 @@
 // rewrites text until a detector score drops, internal or third-party, and none may be added (tested in
 // tests/phases/phase16-author.test.js).
 import fs from "node:fs";
-import AI from "./aistyle.js";
+import AI from "../aistyle.js";
 
-const COEF = new URL("../data/aisignal-coefficients.json", import.meta.url);
+const COEF = new URL("../../data/aisignal-coefficients.json", import.meta.url);
 export const FEATURE_NAMES = ["stock", "dashes", "notBut", "triads", "openers", "closers", "cv", "burstiness", "perplexity"];
 
 /** Local perplexity with a small causal language model (transformers.js), never downloaded unless allowed. */

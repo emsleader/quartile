@@ -444,6 +444,14 @@
     {
       "name": "semantic_equivalence_check",
       "description": "Combines the deterministic integrity checks and claim-strength comparison with an optional semantic assessment (forward and backward entailment) supplied by an authorised reviewer process or local model."
+    },
+    {
+      "name": "detector_reliability_audit",
+      "description": "Quartile Detector Reliability Benchmark."
+    },
+    {
+      "name": "validation_run",
+      "description": "Measures how well the integrity gate separates meaning-changing edits from meaning-preserving ones, on passages you supply (they are not stored)."
     }
   ],
   "prompts": [

@@ -10,12 +10,14 @@ import SM from "./semantic.js";
 const STOP = new Set("the a an of to in on at by for with from and or but as that which who is are was were be been has have had it its this these those their our we i not no".split(" "));
 const content = s => (s.toLowerCase().match(/\p{L}[\p{L}-]{2,}/gu) || []).filter(w => !STOP.has(w));
 const CITE = /\(([^()]*\b(?:19|20)\d{2}[a-z]?)[^()]*\)|\b(\p{Lu}[\p{L}'’-]+(?:\s+et al\.)?(?:\s+(?:and|&)\s+\p{Lu}[\p{L}'’-]+)?)\s+\((?:19|20)\d{2}[a-z]?\)/gu;
+const stem = w => w.replace(/is(e|ed|es|ing|ation|ations)$/, "iz$1").replace(/ys(e|ed|es|ing)$/, "yz$1").replace(/our(s?)$/, "or$1").replace(/elling$/, "eling").replace(/elled$/, "eled");
 /** number → the noun phrase after it and the word before it (value bound to its variable). */
 function bindings(t) {
   const clean = String(t).replace(CITE, s => " ".repeat(s.length)), out = [];
   for (const m of clean.matchAll(/(?<![\p{L}\d.])([−-]?\d+(?:[.,]\d+)*)\s?(%|percent|pp|EUR|USD|€|\$|£)?/gu)) {
-    const after = (clean.slice(m.index + m[0].length, m.index + m[0].length + 40).toLowerCase().match(/\p{L}[\p{L}-]+/gu) || []).filter(w => !STOP.has(w)).slice(0, 2).join(" ");
-    const before = (clean.slice(Math.max(0, m.index - 50), m.index).toLowerCase().match(/\p{L}[\p{L}-]+/gu) || []).filter(w => !STOP.has(w)).slice(-1).join(" ");
+    // the nearest content word on each side, spelling-normalised, so routine copyedits keep the binding
+    const after = (clean.slice(m.index + m[0].length, m.index + m[0].length + 40).toLowerCase().match(/\p{L}[\p{L}-]+/gu) || []).filter(w => !STOP.has(w)).slice(0, 1).map(stem).join(" ");
+    const before = (clean.slice(Math.max(0, m.index - 50), m.index).toLowerCase().match(/\p{L}[\p{L}-]+/gu) || []).filter(w => !STOP.has(w)).slice(-1).map(stem).join(" ");
     out.push(`${m[1].replace("−", "-")}${m[2] || ""}@${before}|${after}`);
   }
   return out.sort();
@@ -59,7 +61,10 @@ export function gate(original, candidate, opts = {}) {
   add("INT-11", "hypotheses and propositions (prediction and refutation condition)", hLost.length ? "fail" : "pass", hLost.length ? "hypothesis or proposition wording changed" : "");
   add("INT-12", "negation", ...res(fail(/negation/)));
   const cs = SM.claimStrength({ original: o, revised: r }), hedgeF = fail(/hedge|claim strengthened/);
-  add("INT-13", "claim strength and modality", hedgeF.length || cs.change !== "same" ? "fail" : "pass", hedgeF.length ? hedgeF.map(f => f.type).join("; ") : cs.change !== "same" ? "claim made " + cs.change : "");
+  // scope: a universal quantifier added, or a sample/study qualifier removed, widens the claim
+  const univ = t => (t.match(/\b(all|every|always|never|universally|in general|any firm|any market)\b/gi) || []).length, qual = t => (t.match(/\bin (?:the|our|this|these) (?:sample|samples|survey|study|data|dataset|setting|context|cases?)\b|\bin the markets studied\b|\bamong (?:the|these) (?:respondents|firms studied)\b/gi) || []).length;
+  const widened = univ(r) > univ(o) || qual(r) < qual(o);
+  add("INT-13", "claim strength, modality and scope", hedgeF.length || cs.change !== "same" || widened ? "fail" : "pass", hedgeF.length ? hedgeF.map(f => f.type).join("; ") : cs.change !== "same" ? "claim made " + cs.change : widened ? "scope widened (universal wording added or a sample qualifier removed)" : "");
   add("INT-14", "causal wording", ...res(fail(/[Cc]ausal|association stated as causation/)));
   const lim = t => sentencesOf(t).filter(s => /\blimitation|\bcannot\b|\bdoes not (allow|show|establish)\b|\bwe do not\b|\bis limited to\b|\bdescriptive only\b/i.test(s)), lo = lim(o), lr = lim(r);
   add("INT-15", "limitations not removed or weakened", lr.length < lo.length ? "fail" : "pass", lr.length < lo.length ? `${lo.length} → ${lr.length} limitation sentence(s)` : "");
@@ -73,11 +78,12 @@ export function gate(original, candidate, opts = {}) {
   const rItems = (opts.contract_items || []).length ? KN.extract(r).items : [], uniq = a => [...new Set(a)].sort();
   const survives = it => {
     if (r.includes(it.original_text)) return true;
-    const parts = rItems.filter(x => x.class === it.class && x.evidence_strength === it.evidence_strength && x.citations.every(c => it.citations.includes(c)) && x.numbers.every(n => it.numbers.includes(n)));
-    if (!parts.length) return false;
-    const same = (a, b) => JSON.stringify(uniq(a)) === JSON.stringify(uniq(b));
-    if (!same(parts.flatMap(x => x.citations), it.citations) || !same(parts.flatMap(x => x.numbers), it.numbers) || !same(parts.flatMap(x => x.equations), it.equations)) return false;
-    const w = content(it.original_text), v = new Set(parts.flatMap(x => content(x.original_text)));
+    const iw = new Set(content(it.original_text)), num = n => `${n.value}|${n.unit || ""}`, uniq = a => [...new Set(a)].sort(), same = (x, y) => JSON.stringify(uniq(x)) === JSON.stringify(uniq(y));
+    // candidate sentences drawn mostly from this item (a split may give its parts different classes)
+    const parts = rItems.filter(x => { const w = content(x.original_text); return w.length && w.filter(z => iw.has(z)).length / w.length >= 0.6; });
+    if (!parts.some(x => x.class === it.class && x.evidence_strength === it.evidence_strength)) return false;
+    if (!same(parts.flatMap(x => x.citations), it.citations) || !same(parts.flatMap(x => x.numbers.map(num)), it.numbers.map(num)) || !same(parts.flatMap(x => x.equations), it.equations)) return false;
+    const v = new Set(parts.flatMap(x => content(x.original_text))), w = [...iw];
     return w.length > 0 && w.filter(z => v.has(z)).length / w.length >= 0.7;
   };
   const lostItems = (opts.contract_items || []).filter(it => o.includes(it.original_text) && !survives(it));

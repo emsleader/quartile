@@ -14,12 +14,12 @@ export const STAGES = [
   { n: 3, key: "ledger", name: "Ledger and numbers", gate: "author", job: "Evidence ledger (claim, source, page) and number registry; the author locks the ledger.", needs: ["ledger"] },
   { n: 4, key: "draft", name: "Drafting in the author's voice", gate: "author", job: "Full draft by the author. Quartile records the file; it does not write the draft.", needs: ["manuscript"] },
   { n: 5, key: "verification", name: "Verification", gate: "author", job: "References against Crossref, claims against the design, statistics recomputed.", needs: ["manuscript"] },
-  { n: 6, key: "voice", name: "Voice and pattern control", gate: "mechanical", job: "Style signal, prose lint and sentence length against the targets; logged, no human gate.", needs: ["manuscript"] },
+  { n: 6, key: "voice", name: "Voice and pattern control", gate: "mechanical", job: "Sentence length against the target; the AI-style signal is reported as a diagnostic only (DET-00). Logged, no human gate.", needs: ["manuscript"] },
   { n: 7, key: "committee", name: "Internal committee", gate: "author", job: "Simulated six-role review: readiness and fix list. Not a journal decision.", needs: ["manuscript"] },
   { n: 8, key: "submission", name: "Submission pack", gate: "author", job: "File properties, readiness and the hard quality gates. The author saves the final file in Word and submits.", needs: ["manuscript", "docx"] },
   { n: 9, key: "memory", name: "Memory of the paper", gate: "author", job: "Paper record, events, letters and lessons in Quartile Record." },
 ];
-export const TARGETS = { pattern_band: "low", mean_sentence_length: [21, 27], triads_per_1000_words: 4 };
+export const TARGETS = { mean_sentence_length: [21, 27], triads_per_1000_words: 4 };
 const ID = /^[a-z0-9][a-z0-9-]{1,60}$/;
 
 const dir = () => path.join(home(), "factory");
@@ -84,9 +84,8 @@ async function runChecks(s, n, ctx) {
     const ai = ctx.aiStyle(text), words = ai.words || 1, msl = ai.meanSentenceLength;
     const triads = ai.features && ai.features.triads ? ai.features.triads.value : null;
     const fails = [];
-    if (ai.band !== TARGETS.pattern_band) fails.push(`pattern score ${ai.score} (${ai.band}); target band low`);
     if (msl < TARGETS.mean_sentence_length[0] || msl > TARGETS.mean_sentence_length[1]) fails.push(`mean sentence length ${msl}; target 21-27`);
-    return { ok: !fails.length, pattern_score: ai.score, band: ai.band, mean_sentence_length: msl, triads_per_1000_words: triads, words, hotspots: (ai.hotspots || []).length, fails, note: "Fix the hotspots in your own words, check each changed paragraph with verify_rewrite, then run this stage again." };
+    return { ok: !fails.length, mean_sentence_length: msl, triads_per_1000_words: triads, words, fails, diagnostic: { pattern_score: ai.score, band: ai.band, hotspots: (ai.hotspots || []).length, note: "Diagnostic only (DET-00): the AI-style pattern score never passes, fails or stops a stage." }, note: "Adjust sentence length in your own words, check each changed paragraph with verify_rewrite, then run this stage again." };
   }
   if (n === 7) { const r = await ctx.committee(text); return { ok: true, readiness: r.readiness, overall: r.overall, findings: r.findings.length, label: r.label }; }
   if (n === 8) return gates(s, text, outputs, ctx);
@@ -107,8 +106,7 @@ export async function gates(s, text, outputs, ctx) {
   else if (s5.references && s5.manuscript_sha256 === first(art(s, "manuscript")).sha256) refs = s5.references;
   g.push(refs ? { gate: "references verified", pass: refs.checked > 0 && refs.unverified.length === 0, detail: `${refs.verified} of ${refs.checked} verified`, unverified: refs.unverified.slice(0, 30) }
     : { gate: "references verified", pass: false, detail: "No Crossref check on this version of the manuscript: run with live: true." });
-  // 3. pattern score in the low band
-  const ai = ctx.aiStyle(text); g.push({ gate: "pattern score in the low band", pass: ai.band === "low", detail: `score ${ai.score} (${ai.band})` });
+  // (the AI-style pattern score is reported with Stage 6 as a diagnostic; it is not a gate: DET-00)
   // 4. ledger unchanged since it was locked
   const led = art(s, "ledger"); g.push({ gate: "ledger locked and unchanged", pass: !!(s.stages[3].locked && led && !changed(led)), detail: !led ? "No ledger attached." : !s.stages[3].locked ? "Stage 3 not approved." : changed(led) ? "The ledger changed after it was locked: re-run Stage 3." : "unchanged" });
   // property check of the file to submit (reported; FAIL items block)
