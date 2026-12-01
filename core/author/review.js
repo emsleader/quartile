@@ -33,8 +33,8 @@ const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Spelling and hyphenation variants of a protected term (WB-EMS, WB EMS, wb-ems ...). */
 const variantRe = t => new RegExp("\\b" + esc(t).replace(/-|\s+/g, "[-\\s]?") + "\\b", "gi");
 
-export function review({ text, author_id, genre = "academic", language = "en", section, paper_id, coauthored, task = "review", instructions, journal_rules, protected_terms = [] }) {
-  const ctx = C.select({ author_id, task, genre, language, section, paper_id, instructions, journal_rules });
+export function review({ text, author_id, genre = "academic", language = "en", section, paper_id, coauthored, task = "review", instructions, journal_rules, protected_terms = [], noProfile = false }) {
+  const ctx = noProfile ? { author_id: null, profile_version: null, baseline: null, effective_rules: [], protected_terms: [] } : C.select({ author_id, task, genre, language, section, paper_id, instructions, journal_rules });
   const doc = parseText(String(text)), base = ctx.baseline;
   const rules = ctx.effective_rules, avoid = rules.filter(r => r.check?.type === "avoid");
   const personRule = rules.find(r => r.key === "person");

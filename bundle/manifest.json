@@ -356,6 +356,94 @@
     {
       "name": "scientific_integrity_check",
       "description": "Blocking integrity check of a revision (numbers, citations, entities, terms, negation, hedges, claim strength) or of a translation's argument order."
+    },
+    {
+      "name": "argument_consistency",
+      "description": "Finds logical gaps and contradictions within paragraphs and across sections: expected outcomes presented as realised (for example a provider's statement that a lease could be executed by a date, later treated as meeting the deadline), approval confused with executable commitment, availability confused with usability, association confused with causation, conceptual demonstrations presented as empirical validation, definitions that change, the same quantity reported with different values, hypotheses contradicted by conclusions, inconsistent uncertainty, unsupported generalisations and assumptions presented as observations."
+    },
+    {
+      "name": "assumption_consistency_check",
+      "description": "Lists the assumptions stated in a text and flags later passages that treat an assumed or expected state as observed or realised (including approval treated as execution and availability treated as usability)."
+    },
+    {
+      "name": "author_profile_control",
+      "description": "Author controls over the whole profile."
+    },
+    {
+      "name": "author_profile_history",
+      "description": "Lists every version of the authenticated author's profile with the reason and the changes of each, and the active version."
+    },
+    {
+      "name": "author_profile_import",
+      "description": "Creates the author profile from a Markdown writing-voice profile (import_markdown, or import_path inside your allowed folders), or adds the imported entries to an existing profile as a new version."
+    },
+    {
+      "name": "author_profile_rollback",
+      "description": "Restores an earlier version of the authenticated author's profile as a new version; the history is kept."
+    },
+    {
+      "name": "author_style_classify_edits",
+      "description": "Classifies before/after pairs as formatting, reference, grammatical, lexical, conceptual_clarification, structural or substantive, with tags (agency_active_voice, serial_comma, spelling, concision, punctuation, move)."
+    },
+    {
+      "name": "author_style_compare_versions",
+      "description": "Compares an original and a revised version (two .docx files without tracked changes, or two texts) paragraph by paragraph and returns the editorial pairs with their categories, without storing anything."
+    },
+    {
+      "name": "author_style_extract_pairs",
+      "description": "Reads a Word file with Track Changes and returns the counts of revision elements, the contributors, and every before/after editorial pair with its section, table or reference flag and comments, without storing anything."
+    },
+    {
+      "name": "author_style_feedback",
+      "description": "The author's decision on a learned candidate (by key from author_style_learn_preferences)."
+    },
+    {
+      "name": "author_style_import_tracked",
+      "description": "Reads a Word file with Track Changes (insertions, deletions, moves, formatting changes, comments, contributors, tables, references) that the author identifies as reflecting his editorial preferences, and stores every before/after pair as an observation with document, checksum, section, category, provenance, language, genre, paper type, journal dependence, author confirmation, integrity result and profile version."
+    },
+    {
+      "name": "author_style_learn_preferences",
+      "description": "Aggregates the author's stored editorial observations into candidate preferences, counting evidence by independent document (repeated examples in one manuscript count once) and listing conflicting decisions."
+    },
+    {
+      "name": "author_style_rollback",
+      "description": "Withdraws one import (import_id): its observations no longer count as evidence; the record is kept and marked."
+    },
+    {
+      "name": "author_style_validate",
+      "description": "Leave-one-document-out check: for each stored document, how many of its editorial patterns also appear in the other documents."
+    },
+    {
+      "name": "claim_strength_check",
+      "description": "Grades the strength of each claim (tentative, associative, reported, certain, causal; hedges lower the grade)."
+    },
+    {
+      "name": "evidence_entailment_check",
+      "description": "Checks a claim against the evidence passages given for it: term coverage, numbers in the claim that are missing from the evidence, and whether the claim is stronger than the evidence (causal or certain wording on associative or tentative evidence)."
+    },
+    {
+      "name": "knowledge_extractor",
+      "description": "Builds the KnowledgeMap of a manuscript or passage before any substantive revision: research question, contribution, unit of analysis and population; and every claim with its class (FACT, OBSERVATION, ASSOCIATION, ASSUMPTION, HYPOTHESIS, THEORETICAL_INTERPRETATION, CAUSAL_CLAIM, LIMITATION, RECOMMENDATION, DEFINITION, PROPOSITION), exact source span, citations, numbers bound to the nearest variable, equations, mechanism, assumptions and competing explanations."
+    },
+    {
+      "name": "knowledge_graph",
+      "description": "Builds a versioned knowledge graph for one manuscript from its KnowledgeMap: nodes (research question, claims, results, references, constructs, variables, equations, hypotheses, assumptions, limitations, author decisions) and typed edges (SUPPORTS, CONTRADICTS, DEPENDS_ON, DEFINES, MEASURES, DERIVED_FROM, LIMITED_BY, CITES, TESTS, SUPERSEDES), each with provenance, source location, confidence and verification status."
+    },
+    {
+      "name": "redundancy_detector",
+      "description": "Finds paragraphs that repeat the same scientific content (contribution statements, definitions, method explanations, limitations, summaries, overlap between introduction, discussion and conclusion) by exact 8-word sequences and content-word similarity; an authorised semantic assessment can be supplied per pair."
+    },
+    {
+      "name": "revision_review",
+      "description": "Independent review (no candidate grades itself)."
+    },
+    {
+      "name": "scientific_review_panel",
+      "description": "Extends committee_review to nine simulated roles: editor-in-chief, methods, finance and statistics, business administration, production, ethics and data, writing craft, argument consistency, and redundancy and structure."
+    },
+    {
+      "name": "semantic_equivalence_check",
+      "description": "Combines the deterministic integrity checks and claim-strength comparison with an optional semantic assessment (forward and backward entailment) supplied by an authorised reviewer process or local model."
     }
   ],
   "prompts": [

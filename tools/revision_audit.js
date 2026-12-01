@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { err } from "./_author.js";
 import V from "../core/author/revise.js";
+import { err, RO } from "./_author.js";
 export default {
   name: "revision_audit",
   title: "Audit a revision",
-  description: "Shows one revision made with academic_revision: for every unit the original and revised passage, the reason, the kind, who proposed it, the profile version, the verification outcome and the approval status, plus the text checksums and the history of approvals and rollbacks.",
+  description: "The full audit record of a revision: for every attempted edit the original, candidate and accepted passage, justification, checksums, kind, actual contributor and tools, KnowledgeMap items, findings, every Integrity Gate check with its result, independent review, approval (USER DECISION record) and status; plus the passages with their decisions, the rules applied, the software and profile versions and the history.",
   inputSchema: { revision_id: z.string().max(60) },
-  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  annotations: RO,
   async handler({ revision_id }) { try { return V.audit(revision_id); } catch (e) { return err(e); } },
 };

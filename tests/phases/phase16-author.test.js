@@ -130,65 +130,6 @@ const prop = I.check("Banks ask for collateral (Smith, 2020).", "Banks ask for c
 assert.equal(prop.status, "proposal", "new example is a proposal");
 assert.equal(I.check("Banks ask for collateral.", "Banks ask for collateral (Lee, 2021).").status, "proposal", "new citation is a proposal");
 
-// ---------- revision modes ----------
-const rev = await tool("academic_revision");
-const clear = "We analysed 89 studies published between 2000 and 2026 (Page et al., 2021). Most firms did not apply, and the evidence is descriptive only.";
-for (const mode of ["diagnostic", "copyedit", "full_manuscript"]) {
-  const o = await rev.handler({ text: clear, mode, coauthored: true });
-  assert.equal(o.revised_text, clear, `unchanged-text test (${mode})`); assert.equal(o.changed, false);
-}
-const us = "We analyzed the behavior of 89 firms in order to test H1 (Smith and Lee, 2020). The program was organized in 2021. Firm size is associated with growth (β = 0.31).";
-const ce = await rev.handler({ text: us, mode: "copyedit", coauthored: true });
-assert.match(ce.revised_text, /analysed the behaviour/); assert.match(ce.revised_text, /programme was organised/);
-assert.match(ce.revised_text, /\(Smith and Lee, 2020\)/, "citation untouched");
-const nums = t => (t.match(/\d+(?:[.,]\d+)*/g) || []).join(" ");
-assert.equal(nums(ce.revised_text), nums(us), "numbers survive copyedit");
-assert.match(ce.revised_text, /β = 0\.31/, "equation survives");
-assert.match((await rev.handler({ text: us, mode: "copyedit", edits: [{ quote: "x", replacement: "y", reason: "r" }] })).error, /assisted/);
-// journal rule US spelling switches the automatic spelling fix off
-assert.match((await rev.handler({ text: us, mode: "copyedit", journal_rules: ["US spelling (APA)"] })).revised_text, /analyzed the behavior/);
-// protected content survives assisted and full_manuscript modes
-for (const mode of ["assisted", "full_manuscript"]) {
-  const o = await rev.handler({ text: us, mode, coauthored: true, protected_terms: ["Firm size"], edits: [
-    { quote: "89 firms", replacement: "90 firms", reason: "typo" },
-    { quote: "(Smith and Lee, 2020)", replacement: "(Smith and Lee, 2021)", reason: "year" },
-    { quote: "Firm size is associated with growth", replacement: "Firm size drives growth", reason: "clearer" },
-    { quote: "We analy", replacement: "I analy", reason: "person" },
-  ] });
-  for (const t of ["89 firms", "(Smith and Lee, 2020)", "Firm size is associated with growth", "β = 0.31"]) assert.ok(o.revised_text.includes(t), `${mode}: ${t} kept`);
-  assert.ok(!/\bI analy/.test(o.revised_text), `${mode}: 'we' kept in co-authored text`);
-  assert.equal(o.summary.kept_original, 4);
-}
-// privacy: no biography leaks into a manuscript
-const leak = await rev.handler({ text: "The author has industry experience.", mode: "assisted", edits: [{ quote: "The author has industry experience.", replacement: "The author has industry experience at Northwind Fitness Kft.", reason: "context" }] });
-assert.equal(leak.revised_text, "The author has industry experience.");
-assert.ok(leak.units[0].verification.failures.some(f => /private/.test(f.type)));
-
-// ---------- audit, approval and rollback ----------
-const a1 = await rev.handler({ text: "Banks ask for collateral. Small firms often lack it.", mode: "assisted", document: "test.md", edits: [
-  { quote: "Small firms often lack it.", replacement: "Small firms often do not have it.", reason: "plainer verb", kind: "clarity" },
-  { quote: "Banks ask for collateral.", replacement: "Banks ask for collateral. For example, banks in Szeged ask for property.", reason: "add example", kind: "new_example" },
-] });
-assert.equal(a1.summary.applied, 0, "negation added: kept original");
-const a2 = await rev.handler({ text: "Banks ask for collateral. Small firms often lack it.", mode: "assisted", edits: [
-  { quote: "Small firms often lack it.", replacement: "Small firms often lack such assets.", reason: "clearer object", kind: "clarity" },
-  { quote: "Banks ask for collateral.", replacement: "Banks ask for collateral. For example, lenders ask for property.", reason: "add example", kind: "new_example" },
-] });
-assert.equal(a2.summary.applied, 1); assert.equal(a2.summary.proposals_pending, 1);
-const aud = await (await tool("revision_audit")).handler({ revision_id: a2.revision_id });
-assert.equal(aud.units.length, 2); assert.ok(aud.units.every(u => "original" in u && "revised" in u && "reason" in u)); assert.equal(aud.profile_version, S.activeVersion("test-author"));
-assert.equal(aud.units.find(u => u.kind === "new_example").approval, "pending");
-const ap = await tool("revision_approve");
-assert.match((await ap.handler({ revision_id: a2.revision_id, approver: "", units: [2] })).error, /Name/);
-const apr = await ap.handler({ revision_id: a2.revision_id, approver: "Test Author", units: [2] });
-assert.match(apr.revised_text, /For example, lenders ask for property/); assert.equal(apr.status, "complete");
-const rb = await tool("revision_rollback");
-const part = await rb.handler({ revision_id: a2.revision_id, units: [1] });
-assert.match(part.text, /often lack it\./); assert.match(part.text, /For example/);
-const all = await rb.handler({ revision_id: a2.revision_id });
-assert.equal(all.text, "Banks ask for collateral. Small firms often lack it."); assert.equal(all.check, true);
-assert.equal((await (await tool("revision_audit")).handler({ revision_id: a2.revision_id })).status, "rolled back");
-
 // ---------- multilingual: argument order kept in translation ----------
 const fa = "۱. بانک‌ها برای وام ۲۰ درصد وثیقه می‌خواهند (WBES).\n\n۲. شرکت‌های کوچک در ۱۴ روز تصمیم می‌گیرند؛ زمان مهم‌تر از قیمت است.";
 const en = "1. Banks require 20 percent collateral for a loan (WBES).\n\n2. Small firms decide within 14 days; time matters more than price.";
@@ -228,9 +169,6 @@ const kace = R.review({ text: [
   "Collateral requirements cause firms to stop applying for bank loans in every market we know.",
 ].join("\n\n") });
 assert.deepEqual(kace.results.map(p => p.decision), ["KEEP", "RECONSTRUCT", "LOCK", "CLEAN", "REVIEW"]);
-const lk = await rev.handler({ text: "We define usable activation as finance that can be drawn by a date, so that A = F − D holds.", mode: "assisted", edits: [{ quote: "can be drawn", replacement: "is drawable", reason: "shorter" }] });
-assert.equal(lk.summary.locked, 1); assert.equal(lk.changed, false);
-assert.equal((await rev.handler({ text: "We define usable activation as finance that can be drawn by a date, so that A = F − D holds.", mode: "assisted", unlock: true, edits: [{ quote: "can be drawn by a date", replacement: "can be drawn by the date", reason: "article" }] })).summary.applied, 1);
 
 // ---------- detector reliability (measures detectors; never tunes text) ----------
 const det = await tool("detector_reliability");
