@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/emsleader/quartile/schemas/knowledge_graph.schema.json",
+  "title": "Scientific knowledge graph",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "paper_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "label",
+          "provenance",
+          "confidence",
+          "verification_status"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "research_question",
+              "claim",
+              "evidence",
+              "reference",
+              "construct",
+              "variable",
+              "equation",
+              "hypothesis",
+              "assumption",
+              "result",
+              "limitation",
+              "author_decision"
+            ]
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "from",
+          "relation",
+          "to",
+          "basis",
+          "provenance",
+          "confidence",
+          "verification_status"
+        ],
+        "properties": {
+          "relation": {
+            "enum": [
+              "SUPPORTS",
+              "CONTRADICTS",
+              "DEPENDS_ON",
+              "DEFINES",
+              "MEASURES",
+              "DERIVED_FROM",
+              "LIMITED_BY",
+              "CITES",
+              "TESTS",
+              "SUPERSEDES"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

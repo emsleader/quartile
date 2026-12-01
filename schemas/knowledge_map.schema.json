@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/emsleader/quartile/schemas/knowledge_map.schema.json",
+  "title": "KnowledgeMap",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "paper",
+    "items"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "paper_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "text_sha256": {
+      "type": "string"
+    },
+    "paper": {
+      "type": "object",
+      "properties": {
+        "research_question": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "central_contribution": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unit_of_analysis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "population_scope": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "item_id",
+          "original_text",
+          "source_location",
+          "class",
+          "citations",
+          "numbers",
+          "equations",
+          "protected",
+          "origin",
+          "confidence",
+          "review_status"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string"
+          },
+          "original_text": {
+            "type": "string"
+          },
+          "source_location": {
+            "type": "object",
+            "required": [
+              "char_start",
+              "char_end"
+            ],
+            "properties": {
+              "file": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "section": {
+                "type": "string"
+              },
+              "paragraph": {
+                "type": "integer"
+              },
+              "char_start": {
+                "type": "integer"
+              },
+              "char_end": {
+                "type": "integer"
+              }
+            }
+          },
+          "class": {
+            "enum": [
+              "FACT",
+              "OBSERVATION",
+              "ASSOCIATION",
+              "ASSUMPTION",
+              "HYPOTHESIS",
+              "THEORETICAL_INTERPRETATION",
+              "CAUSAL_CLAIM",
+              "LIMITATION",
+              "RECOMMENDATION",
+              "DEFINITION",
+              "PROPOSITION"
+            ]
+          },
+          "evidence_status": {
+            "type": "string"
+          },
+          "evidence_strength": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "numbers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "value"
+              ],
+              "properties": {
+                "value": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "bound_variable": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "equations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mechanism": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assumptions": {
+            "type": "array"
+          },
+          "competing_explanations": {
+            "type": "array"
+          },
+          "protected": {
+            "type": "boolean"
+          },
+          "origin": {
+            "enum": [
+              "explicit_in_text",
+              "candidate_interpretation"
+            ]
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "review_status": {
+            "enum": [
+              "unreviewed",
+              "author_approved",
+              "disputed"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
