@@ -131,6 +131,13 @@ export function classify(pair) {
   if (/^,$/.test(pair.added.trim()) || (/,\s+(and|or)\s/.test(r) && !/,\s+(and|or)\s/.test(o))) tags.push("serial_comma");
   if (rem.length === 1 && add.length === 1 && rem[0] !== add[0] && rem[0].replace(/z/g, "s").replace(/or$/, "our") === add[0].replace(/z/g, "s").replace(/or$/, "our")) tags.push("spelling");
   if (add.length < rem.length) tags.push("concision");
+  // a whole sentence removed, or a disclosure, positionality, limitation, funding or conflict statement changed, is
+  // a change of content, never a style preference (it must not teach "concision")
+  const DISC = /\b(first|second|corresponding) author\b|\bauthors? (works?|is|are|declares?|reports?)\b|\bconflicts? of interest\b|\bcompeting interests?\b|\bfund(ed|ing)\b|\bpositionality\b|\blimitations?\b|\bcannot\b|\bethic(s|al)\b|\bconsent\b|\bdisclos/i;
+  const wholeSentenceRemoved = rem.length >= 5 && /[.!?]\s*$/.test(pair.removed.trim()) && /^\s*\p{Lu}/u.test(pair.removed) && !add.length;
+  if (DISC.test(pair.removed || "") || DISC.test(pair.added || "")) tags.push("disclosure_or_limitation");
+  if (wholeSentenceRemoved) tags.push("sentence_removed");
+  if (tags.includes("disclosure_or_limitation") || wholeSentenceRemoved) return { category: "substantive", tags: tags.filter(t => t !== "concision") };
   if (numsO !== numsR || neg(o) !== neg(r) || add.length > 25) return { category: "substantive", tags };
   if (!rem.length && !add.length) return { category: "grammatical", tags: [...tags, "punctuation"] }; // punctuation only
   if (tags.includes("spelling") || [...rem, ...add].every(w => FUNC.has(w))) return { category: "grammatical", tags };

@@ -4,7 +4,7 @@
 
 | Item | What is missing | What exists now |
 |---|---|---|
-| D10 on the real editor file | `30136904_SLR1_Manuscript_Revised_Tracked.docx` is not available (Drive returns "not found") | The tracked-change reader, learning and validation are tested on a synthetic .docx with known counts. Run `author_style_import_tracked` on the file locally when it is available. |
+| D10 on further editor files | Only one tracked editor file exists so far | Run locally on the SLR1 tracked revision (1 December 2026): 198 before/after pairs (40 grammatical, 24 lexical, 10 conceptual clarification, 9 substantive, 115 reference), 3 comments. No preference can be proposed until 3 independent documents agree; the held-out check needs at least 2. The run found that a deleted positionality sentence was classified as lexical; the classifier now treats removed sentences and disclosure, positionality, limitation and funding changes as substantive. |
 | D7 GBER detector case | The original detector reports are not available | `detector_reliability_audit` (compare_versions, ingest_report) can recompute matched, kept and changed sentences and label changes once both reports are supplied. The figures 707 / 395 / 312 / 44.13% were **not** recomputed and are not confirmed. |
 | Detector benchmark | No labelled corpus of texts of known origin | The accuracy, stability and agreement code is tested on constructed tables only. No detector has been benchmarked. |
 | AI-signal model | No labelled corpus | No coefficients are fitted or shipped. The fitting script now splits by author and document. |

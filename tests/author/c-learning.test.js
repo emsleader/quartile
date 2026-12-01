@@ -95,3 +95,14 @@ assert.ok(one.lambda > 0 && one.lambda < many.lambda && many.lambda <= 1, "λ gr
 assert.ok(Math.abs(many.theta_personal - many.theta_author) < Math.abs(one.theta_personal - one.theta_author) + 1e-9);
 assert.equal(AD.holdout("mean_sentence_words", [{ mean_sentence_words: 20 }]).status, "insufficient_data");
 console.log("author learning: ok");
+// A removed positionality, disclosure or limitation sentence is a content change, never a "concision" preference.
+{
+  const T = (await import("../../core/author/tracked.js")).default;
+  const mk = (o, r, removed, added) => ({ original: o, revised: r, removed, added, reference: false, moved: false });
+  const c1 = T.classify(mk("The second author owns a consulting firm. Criteria were fixed in advance.", "Criteria were fixed in advance.", "The second author owns a consulting firm. ", ""));
+  assert.equal(c1.category, "substantive"); assert.ok(c1.tags.includes("sentence_removed") && !c1.tags.includes("concision"));
+  const c2 = T.classify(mk("This study has two limitations here.", "This study has two here.", "limitations", ""));
+  assert.equal(c2.category, "substantive"); assert.ok(c2.tags.includes("disclosure_or_limitation"));
+  assert.notEqual(T.classify(mk("We used the data in order to test it.", "We used the data to test it.", "in order", "")).category, "substantive");
+  console.log("tracked-change disclosure guard: ok");
+}
