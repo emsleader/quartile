@@ -3,6 +3,7 @@
 // correspondence when the author authorises it.
 import S from "./store.js";
 import P from "./precedence.js";
+import AD from "./adapt.js";
 
 const TASK_FIELDS = {
   draft: ["genre_preferences", "argumentation_patterns", "editorial_rules", "protected_terms", "author_decisions", "expertise", "research_portfolio"],
@@ -43,6 +44,7 @@ export function select({ author_id, task = "revise", genre = "academic", languag
     overridden: res.overridden.map(o => ({ value: o.rule.value, level: o.rule.level, by: o.by })),
     protected_terms: [...new Set([...entries, ...over].filter(e => e.field === "protected_terms").map(e => e.value))],
     baseline, baseline_note: baseline ? `Calibrated from ${baseline.samples} original samples (${baseline.calibrated}).` : "No calibrated baseline for this language and genre: style statements in the profile are provisional guidance, not measured author statistics.",
+    adaptation: AD.personalTargets(prof, { language, genre, section }),
     private_included: privateAllowed,
     counts: { profile_entries: entries.length, paper_overrides: over.length, provisional: entries.filter(e => e.verification_status === "provisional").length },
     note: "Higher levels win: current instruction > journal rules > scientific integrity > paper-specific overrides > profile defaults. Provisional entries are guidance only.",

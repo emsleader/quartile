@@ -199,13 +199,15 @@ const tr = "1. Bankalar kredi için yüzde 20 teminat istiyor (WBES).\n\n2. Kü�
 assert.equal(I.translationOrder(tr, en).pass, true, "Turkish notes");
 
 // ---------- calibration and voice review ----------
-const mk = (i, long) => Array.from({ length: 12 }, (_, k) => long ? `I screened the records of group ${i}-${k} against the registered criteria and kept every decision with its page-level evidence for the second reviewer.` : `I kept group ${i}-${k} short.`).join(" ");
-const samples = [...Array.from({ length: 10 }, (_, i) => ({ text: mk(i, true), label: "original_author", genre: "academic" })), { text: mk(99, false), label: "generated" }, { text: mk(98, false), label: "edited" }];
+const VOC = "firm bank route lease credit owner supplier order delay cash buffer equipment contract deadline approval usable funds evidence record sample decision window clause date".split(" ");
+let seed = 11; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+const mk = (i, long) => Array.from({ length: long ? 45 : 12 }, () => long ? "I " + Array.from({ length: 18 + Math.floor(rnd() * 8) }, () => VOC[Math.floor(rnd() * VOC.length)]).join(" ") + "." : `I kept group ${i} short.`).join(" ");
+const samples = [...Array.from({ length: 10 }, (_, i) => ({ text: mk(i, true), label: "original_author", genre: "academic", source_document: "d" + i })), { text: mk(99, false), label: "generated" }, { text: mk(98, false), label: "edited" }];
 const cal = K.calibrate(samples);
 assert.equal(cal.used, 10); assert.equal(cal.excluded, 2);
-assert.equal(cal.baselines["en:academic"].held_out, 2, "20% held out");
+assert.equal(cal.baselines["en:academic"].held_out_documents, 2, "20% of documents held out");
 assert.ok(cal.baselines["en:academic"].sentence_length.mean > 15, "generated short samples did not enter the baseline");
-assert.ok(!JSON.stringify(cal).includes("page-level evidence for the second reviewer"), "no sample text stored");
+assert.ok(!JSON.stringify(cal).includes(samples[0].text.slice(0, 60)), "no sample text stored");
 assert.ok(cal.holdout["en:academic"].share_within_p10_p90 >= 0);
 assert.throws(() => K.calibrate([{ text: "x" }]), /label/);
 const cp = await (await tool("calibrate_profile")).handler({ samples: samples.map(s => ({ ...s })), save: true });
