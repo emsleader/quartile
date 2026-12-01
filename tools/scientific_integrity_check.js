@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { err } from "./_author.js";
 import I from "../core/author/integrity.js";
 export default {
   name: "scientific_integrity_check",
@@ -11,6 +12,6 @@ export default {
       if (a.source_text && a.translation) return { kind: "translation_order", ...I.translationOrder(a.source_text, a.translation) };
       if (a.original == null || a.revised == null) return { error: "Give original and revised, or source_text and translation." };
       return { kind: "scientific_integrity", ...I.check(a.original, a.revised, { protected_terms: a.protected_terms || [], coauthored: a.coauthored }) };
-    } catch (e) { return { error: e.message }; }
+    } catch (e) { return err(e); }
   },
 };

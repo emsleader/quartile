@@ -59,36 +59,38 @@ assert.ok(imp.entries.some(e => e.check?.type === "spelling" && e.check.variant 
 assert.ok(imp.entries.some(e => e.check?.type === "person" && e.check.person === "I"));
 assert.ok(imp.entries.filter(e => e.field === "editorial_rules" && /verified citation/.test(e.value)).every(e => e.verification_status === "instructed"));
 assert.ok(!imp.entries.some(e => /Not profile content/.test(e.value)), "Section 26 is not imported");
-const up = await tool("author_profile_update");
-let r = await up.handler({ action: "create", author_id: "test-author", import_markdown: md });
-assert.equal(r.version, 1); assert.ok(r.entries > 8);
-assert.equal(S.defaultAuthor(), "test-author", "first profile becomes the default");
+const up = await tool("author_profile_update"), imt = await tool("author_profile_import"), ctl = await tool("author_profile_control"), rbt = await tool("author_profile_rollback"), hist = await tool("author_profile_history");
+let r = await imt.handler({ author_id: "test-author", import_markdown: md });
+assert.equal(r.profile_version, 1); assert.ok(r.entries > 8);
+assert.equal(S.defaultAuthor(), "test-author", "first profile binds this account");
 assert.ok(S.load("test-author").entries.every(e => e.verification_status !== "confirmed"), "nothing imported counts as confirmed");
+assert.ok(S.load().entries.every(e => typeof e.confidence === "number" && e.confidence_method && ["public", "private", "sensitive_excluded"].includes(e.privacy_class) && typeof e.enabled === "boolean"), "schema v2 entry fields");
 // provisional by default; confirmed only when the author says so
-r = await up.handler({ author_id: "test-author", reason: "fixed term", changes: { add: [{ field: "protected_terms", value: "usable activation", verification_status: "confirmed" }] } });
-assert.equal(r.version, 2); assert.equal(S.load("test-author").entries.find(e => e.value === "usable activation").verification_status, "provisional");
-r = await up.handler({ author_id: "test-author", reason: "author confirms", confirmed_by_author: true, changes: { edit: [{ id: S.load("test-author").entries.find(e => e.value === "usable activation").id, field: "protected_terms", value: "usable activation", verification_status: "confirmed" }] } });
-assert.equal(S.load("test-author").entries.find(e => e.value === "usable activation").verification_status, "confirmed");
-assert.match((await up.handler({ author_id: "test-author", changes: { add: [{ field: "editorial_rules", value: "x" }] } })).error, /reason/);
+r = await up.handler({ reason: "fixed term", changes: { add: [{ field: "protected_terms", value: "usable activation", verification_status: "confirmed" }] } });
+assert.equal(r.profile_version, 2); const ua = () => S.load().entries.find(e => e.value === "usable activation");
+assert.equal(ua().verification_status, "provisional");
+assert.equal((await up.handler({ reason: "approve", changes: { approve: [ua().entry_id] } })).code, "E_APPROVAL_REQUIRED");
+await up.handler({ reason: "author confirms", confirmed_by_author: true, changes: { approve: [ua().entry_id] } });
+assert.equal(ua().verification_status, "confirmed");
+assert.match((await up.handler({ changes: { add: [{ field: "editorial_rules", value: "x" }] } })).error, /reason/);
 // never infer sensitive characteristics
-assert.match((await up.handler({ author_id: "test-author", reason: "inferred", changes: { add: [{ field: "intellectual_preferences", value: "Probably has ADHD, so short paragraphs.", verification_status: "observed" }] } })).error, /sensitive/);
+assert.equal((await up.handler({ reason: "inferred", changes: { add: [{ field: "intellectual_preferences", value: "Probably has ADHD, so short paragraphs.", verification_status: "observed" }] } })).code, "E_SENSITIVE");
 // rollback restores an earlier version as a new version
 const before = S.activeVersion("test-author");
-r = await up.handler({ action: "rollback", author_id: "test-author", version: 1 });
-assert.equal(r.version, before + 1); assert.ok(!S.load("test-author").entries.some(e => e.value === "usable activation"));
+r = await rbt.handler({ version: 1 });
+assert.equal(r.profile_version, before + 1); assert.ok(!S.load().entries.some(e => e.value === "usable activation"));
 assert.ok(S.load("test-author", 3).entries.some(e => e.value === "usable activation"), "old versions are kept");
-await up.handler({ action: "rollback", author_id: "test-author", version: 3 });
+await rbt.handler({ version: 3 });
 // export, history, load hides private entries
 const ld = await tool("author_profile_load");
 const lo = await ld.handler({});
-assert.ok(lo.entries.filter(e => e.private).every(e => /private/.test(e.value)), "private values hidden by default");
-assert.ok((await ld.handler({ action: "export" })).history.length >= 5);
-// hosted server: switched off
-process.env.RENDER = "1"; assert.match((await ld.handler({})).error, /hosted/); delete process.env.RENDER;
-// delete needs the author_id repeated
-S.create("throwaway", { entries: [] });
-assert.match((await up.handler({ action: "delete", author_id: "throwaway", confirm: "x" })).error, /repeat/);
-assert.deepEqual(await up.handler({ action: "delete", author_id: "throwaway", confirm: "throwaway" }), { deleted: "throwaway" });
+assert.ok(lo.entries.filter(e => e.privacy_class !== "public").every(e => /private/.test(e.value)), "private values hidden by default");
+assert.ok((await hist.handler({})).history.length >= 5);
+assert.match((await ld.handler({ export: "markdown" })).markdown, /## editorial_rules/);
+// hosted server and cross-author access
+process.env.RENDER = "1"; assert.equal((await ld.handler({})).code, "E_AUTH_REQUIRED"); delete process.env.RENDER;
+assert.equal((await ld.handler({ author_id: "someone-else" })).code, "E_CROSS_AUTHOR");
+assert.equal((await imt.handler({ author_id: "someone-else", import_markdown: md })).code, "E_CROSS_AUTHOR");
 
 // ---------- precedence and context ----------
 const res = P.resolve([{ level: "profile", key: "spelling", value: "UK" }, { level: "journal", key: "spelling", value: "US spelling" }, { level: "instruction", key: "spelling", value: "UK spelling for this draft" }]);
@@ -265,8 +267,8 @@ assert.equal(sg.diagnostic_only, true); assert.equal(sg.fitted, false); assert.e
 assert.ok(sg.features.burstiness >= -1 && sg.features.burstiness <= 1);
 
 // switching the profile off: no defaults apply
-await up.handler({ action: "switch_off" }); assert.equal(C.select({}).disabled, true);
-await up.handler({ action: "switch_on" }); assert.ok(!C.select({}).disabled);
+await ctl.handler({ action: "disable" }); assert.equal(C.select({}).disabled, true);
+await ctl.handler({ action: "enable" }); assert.ok(!C.select({}).disabled);
 
 // ---------- no-evasion rule ----------
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), "../..");

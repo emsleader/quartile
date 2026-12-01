@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { err } from "./_author.js";
 import D from "../core/author/detector.js";
 const row = z.object({ item: z.string().max(200), provenance: z.enum(["pre_genai", "author_verified", "generated", "human_ai_edited"]).optional(), tool: z.string().max(80).optional(), run: z.union([z.string(), z.number()]).optional(), condition: z.string().max(80).optional(), label: z.string().max(40).optional(), score: z.number().optional(), threshold: z.number().optional(), group: z.string().max(80).optional() });
 export default {
@@ -16,6 +17,6 @@ export default {
       if (action === "false_positives" || action === "all") out.false_positives = D.falsePositives(rows);
       out.note = "Reliability of the detectors on these texts only. Report it with the sample sizes and intervals; do not use detector labels as evidence of who wrote a text or as a target for revision.";
       return out;
-    } catch (e) { return { error: e.message }; }
+    } catch (e) { return err(e); }
   },
 };

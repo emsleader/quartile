@@ -29,7 +29,7 @@ const count = (t, re) => (String(t).match(re) || []).length;
  * the original already had them: e-mail addresses, ORCID, phone numbers, company and place names, distinctive words. */
 export function privateTokens(entries) {
   const out = new Set();
-  for (const e of entries.filter(e => e.private && !e.disabled)) {
+  for (const e of entries.filter(e => e.privacy_class !== "public")) {
     (e.value.match(/[\w.+-]+@[\w-]+\.[\w.]+|\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b|\+?\d[\d\s-]{7,}\d/g) || []).forEach(x => out.add(x));
     (e.value.match(/\b\p{Lu}[\p{L}'’-]+(?:\s+\p{Lu}[\p{L}'’-]+)+/gu) || []).forEach(x => { if (x.split(" ").length <= 5) out.add(x); });
   }

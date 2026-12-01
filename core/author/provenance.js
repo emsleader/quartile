@@ -3,11 +3,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { home } from "../store/db.js";
 
 export const ACTORS = ["author", "co_author", "supervisor", "language_editor", "translator", "ai_assisted", "quartile_check", "reviewer"];
 const ID = /^[a-z0-9][a-z0-9-]{1,80}$/;
-const file = doc => { if (!ID.test(doc || "")) throw new Error("document_id: lowercase letters, digits and hyphens."); return path.join(home(), "author", "_provenance", doc + ".jsonl"); };
+const file = doc => { if (!ID.test(doc || "")) throw new Error("document_id: lowercase letters, digits and hyphens."); return path.join(S.authorDir(S.resolveId()), "provenance", doc + ".jsonl"); };
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 
 import S from "./store.js";
@@ -16,7 +15,7 @@ export function record(document_id, { actor, action, path: p, text, note, revisi
   if (!String(action || "").trim()) throw new Error("Describe the action (for example 'first draft', 'language editing of Sections 2-4').");
   const digest = p ? (fs.existsSync(p) ? sha(fs.readFileSync(p)) : (() => { throw new Error("File not found: " + p); })()) : text != null ? sha(String(text)) : null;
   const e = { at: new Date().toISOString(), date: date || new Date().toISOString().slice(0, 10), actor, action: action.trim(), sha256: digest, file: p ? path.basename(p) : null, note: note || null, revision_id: revision_id || null };
-  fs.mkdirSync(path.dirname(file(document_id)), { recursive: true }); fs.appendFileSync(file(document_id), JSON.stringify(e) + "\n"); return e;
+  S.appendLine(file(document_id), e); return e;
 }
 export function report(document_id) {
   S.guard();

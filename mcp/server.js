@@ -185,6 +185,7 @@ function build() {
 
 async function main() {
   if (process.argv.includes("--http")) {
+    process.env.QUARTILE_TRANSPORT = "http";
     const { default: express } = await import("express");
     const { StreamableHTTPServerTransport } = await import("@modelcontextprotocol/sdk/server/streamableHttp.js");
     const app = express(); app.use(express.json({ limit: "6mb" }));
@@ -197,7 +198,10 @@ async function main() {
       if (token && req.headers.authorization !== "Bearer " + token) return res.status(401).json({ error: "unauthorized" });
       const server = build(), transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
       res.on("close", () => { transport.close(); server.close(); });
-      await server.connect(transport); await transport.handleRequest(req, res, req.body);
+      // author identity (PRV-04): only a bearer token mapped to an author in QUARTILE_AUTHOR_TOKENS opens a profile
+      const { identityFromHeader, withIdentity } = await import("../core/author/auth.js");
+      const identity = identityFromHeader(req.headers.authorization) || { transport: "http", author_id: null };
+      await withIdentity(identity, async () => { await server.connect(transport); await transport.handleRequest(req, res, req.body); });
     });
     const deny = (_, res) => res.status(405).json({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed (stateless server)" }, id: null });
     app.get(route, deny); app.delete(route, deny);

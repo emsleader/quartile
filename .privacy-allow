@@ -1,0 +1,16 @@
+# Files where the software's own author credits belong (D2). The private-identifier scan skips them.
+LICENSE
+CITATION.cff
+README.md
+CHANGELOG.md
+package.json
+package-lock.json
+.zenodo.json
+bundle/manifest.json
+app/index.html
+rulebook/*.yaml
+rulebook/house/*.yaml
+data/reference-sets/*
+docs/**
+# The reference-set test checks the curator credit (public ORCID of the software author)
+tests/phases/phase13-refsets.test.js

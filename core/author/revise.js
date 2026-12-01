@@ -7,20 +7,20 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { home } from "../store/db.js";
 import S from "./store.js";
 import C from "./context.js";
 import I from "./integrity.js";
 import R from "./review.js";
 import PR from "../prose.js";
+import { QError } from "./auth.js";
 
 export const MODES = ["diagnostic", "assisted", "copyedit", "full_manuscript"];
-const rdir = () => path.join(home(), "author", "_revisions");
-const rfile = id => { if (!/^rev-[0-9a-z-]+$/.test(id || "")) throw new Error("Bad revision_id."); return path.join(rdir(), id + ".json"); };
+const rdir = () => path.join(S.authorDir(S.resolveId()), "revisions");
+const rfile = id => { if (!/^rev-[0-9a-z-]+$/.test(id || "")) throw new QError("E_SCHEMA", "Bad revision_id."); return path.join(rdir(), id + ".json"); };
 const now = () => new Date().toISOString();
 const sha = t => crypto.createHash("sha256").update(String(t)).digest("hex");
-const save = rec => { fs.mkdirSync(rdir(), { recursive: true }); const t = rfile(rec.revision_id) + ".tmp"; fs.writeFileSync(t, JSON.stringify(rec, null, 1)); fs.renameSync(t, rfile(rec.revision_id)); return rec; };
-export const load = id => { if (!fs.existsSync(rfile(id))) throw new Error("No revision " + id); return JSON.parse(fs.readFileSync(rfile(id), "utf8")); };
+const save = rec => { S.writeJson(rfile(rec.revision_id), rec); return rec; };
+export const load = id => { if (!fs.existsSync(rfile(id))) throw new QError("E_NOT_FOUND", "No revision " + id); return JSON.parse(fs.readFileSync(rfile(id), "utf8")); };
 
 // American → British (academic -ise forms); applied word by word, case kept.
 const US_UK = { analyze: "analyse", analyzed: "analysed", analyzes: "analyses", analyzing: "analysing", organize: "organise", organized: "organised", organizes: "organises", organizing: "organising", organization: "organisation", organizations: "organisations", organizational: "organisational", synthesize: "synthesise", synthesized: "synthesised", summarize: "summarise", summarized: "summarised", characterize: "characterise", characterized: "characterised", categorize: "categorise", categorized: "categorised", prioritize: "prioritise", prioritized: "prioritised", emphasize: "emphasise", emphasized: "emphasised", recognize: "recognise", recognized: "recognised", behavior: "behaviour", behaviors: "behaviours", behavioral: "behavioural", modeling: "modelling", modeled: "modelled", labeled: "labelled", labeling: "labelling", favorable: "favourable", center: "centre", centers: "centres", program: "programme", programs: "programmes", license: "licence", defense: "defence", catalog: "catalogue" };

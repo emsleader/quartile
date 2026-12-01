@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { err } from "./_author.js";
 import fs from "node:fs";
 import { parseFile } from "../core/text/parse.js";
 import S from "../core/author/store.js";
@@ -15,8 +16,8 @@ export default {
       const samples = [];
       for (const s of a.samples) { const text = s.text || (s.path ? (s.path.endsWith(".txt") || s.path.endsWith(".md") ? fs.readFileSync(s.path, "utf8") : (await parseFile(s.path)).text) : null); if (!text) return { error: "Each sample needs text or path." }; samples.push({ ...s, text }); }
       const r = K.calibrate(samples, a.labels);
-      if (a.save) { const id = S.resolveId(a.author_id), cur = S.load(id); const u = S.update(id, { baselines: { ...(cur.baselines || {}), ...r.baselines }, calibration: { date: new Date().toISOString().slice(0, 10), counts: r.counts, holdout: r.holdout } }, "calibration from labelled samples"); r.saved_version = u.profile.version; }
+      if (a.save) { const id = S.resolveId(a.author_id), cur = S.load(id); const u = S.update(id, { baselines: { ...(cur.baselines || {}), ...r.baselines }, calibration_metadata: { date: new Date().toISOString().slice(0, 10), counts: r.counts, holdout: r.holdout } }, "calibration from labelled samples"); r.saved_version = u.profile.profile_version; }
       return r;
-    } catch (e) { return { error: e.message }; }
+    } catch (e) { return err(e); }
   },
 };

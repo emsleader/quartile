@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { err } from "./_author.js";
 import { parseFile } from "../core/text/parse.js";
 import V from "../core/author/revise.js";
 export default {
@@ -13,5 +14,5 @@ export default {
     instructions: z.array(z.string().max(2000)).max(50).optional(), journal_rules: z.array(z.string().max(2000)).max(100).optional(), protected_terms: z.array(z.string().max(120)).max(200).optional(), unlock: z.boolean().default(false).describe("Allow edits in LOCKED paragraphs (equations, definitions, quotations, numerical results)"),
   },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-  async handler(a) { try { const text = a.text || (a.path ? (await parseFile(a.path)).text : null); if (!text) return { error: "Give text or path." }; return V.revise({ ...a, text }); } catch (e) { return { error: e.message }; } },
+  async handler(a) { try { const text = a.text || (a.path ? (await parseFile(a.path)).text : null); if (!text) return { error: "Give text or path." }; return V.revise({ ...a, text }); } catch (e) { return err(e); } },
 };

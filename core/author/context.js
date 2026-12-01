@@ -19,20 +19,27 @@ const asRules = (list, level) => (list || []).map((x, i) => typeof x === "string
 // plain-text instructions that touch a known key compete with the profile rule for that key
 function guessKey(t) { if (/\b(US|American) spelling\b/i.test(t) || /\b(UK|British) spelling\b/i.test(t)) return "spelling"; if (/\bfirst person\b|\buse (?:"?I"?|"?we"?)\b/i.test(t)) return "person"; return null; }
 
+// a reason per selected entry (ACT-06)
+function reasonFor(r) {
+  if (r.level !== "profile" && r.level !== "paper_override") return `${r.level} rule`;
+  const sc = r.scope || {}, parts = [`field ${r.field} applies to this task`];
+  for (const k of ["genre", "language", "section", "paper_type", "audience"]) if (sc[k]) parts.push(`${k} ${sc[k]} matches`);
+  return parts.join("; ") + ` (${r.verification_status}, confidence ${r.confidence})`;
+}
 export function select({ author_id, task = "revise", genre = "academic", language = "en", section, audience, paper_id, paper_type, instructions = [], journal_rules = [], include_private = false, authorised = false } = {}) {
   const id = S.resolveId(author_id), prof = S.load(id);
   if (!TASK_FIELDS[task]) throw new Error("task: " + TASKS.join(", "));
-  if (prof.disabled) return { author_id: id, profile_version: prof.version, disabled: true, entries: [], note: "The author has switched this profile off: no profile defaults apply." };
+  if (!prof.enabled) return { author_id: id, profile_version: prof.profile_version, disabled: true, entries: [], note: "The author has switched this profile off: no profile defaults apply." };
   const q = { genre, language, section, audience, paper_type }, fields = TASK_FIELDS[task];
   const privateAllowed = include_private && authorised && (genre === "correspondence" || genre === "business");
-  const pick = e => !e.disabled && fields.includes(e.field) && fits(e.scope, q) && (!e.private || privateAllowed);
+  const pick = e => e.enabled && e.privacy_class !== "sensitive_excluded" && fields.includes(e.field) && fits(e.scope, q) && (e.privacy_class === "public" || privateAllowed);
   const entries = prof.entries.filter(pick), over = S.overrides(id, paper_id).filter(pick);
   const rules = [...asRules(instructions, "instruction"), ...asRules(journal_rules, "journal"), ...P.INTEGRITY_RULES, ...over.map(e => ({ ...e, level: "paper_override" })), ...entries.map(e => ({ ...e, level: "profile" }))];
   const res = P.resolve(rules);
   const baseline = prof.baselines?.[`${language}:${genre}`] || null;
   return {
-    author_id: id, profile_version: prof.version, task, genre, language, section: section || null, paper_id: paper_id || null,
-    precedence: P.LEVELS, effective_rules: res.effective.map(r => ({ level: r.level, key: P.keyOf(r), value: r.value, ...(r.check ? { check: r.check } : {}), status: r.verification_status || null, id: r.id || null })),
+    author_id: id, profile_version: prof.profile_version, task, genre, language, section: section || null, paper_id: paper_id || null,
+    precedence: P.LEVELS, effective_rules: res.effective.map(r => ({ level: r.level, key: P.keyOf(r), value: r.value, ...(r.check ? { check: r.check } : {}), status: r.verification_status || null, id: r.entry_id || null, reason: reasonFor(r) })),
     overridden: res.overridden.map(o => ({ value: o.rule.value, level: o.rule.level, by: o.by })),
     protected_terms: [...new Set([...entries, ...over].filter(e => e.field === "protected_terms").map(e => e.value))],
     baseline, baseline_note: baseline ? `Calibrated from ${baseline.samples} original samples (${baseline.calibrated}).` : "No calibrated baseline for this language and genre: style statements in the profile are provisional guidance, not measured author statistics.",

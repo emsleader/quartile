@@ -9,7 +9,7 @@ export const rank = level => { const i = LEVELS.indexOf(level); if (i < 0) throw
 export function keyOf(r) {
   if (r.key) return r.key;
   const c = r.check; if (c) return c.type === "avoid" ? "avoid:" + c.pattern : c.type === "spelling" ? "spelling" : c.type === "person" ? "person" : c.type + ":" + (c.pattern || "");
-  return "entry:" + (r.id || r.value);
+  return "entry:" + (r.entry_id || r.id || r.value);
 }
 /** rules: [{ level, key?, value, check?, id?, source? }] → { effective: [...], overridden: [{ rule, by }] }. */
 export function resolve(rules) {
