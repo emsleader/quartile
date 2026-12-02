@@ -1,0 +1,544 @@
+{
+ "summary": {
+  "cases_sha256": "1e2283af2e9e9379747cba2d4410d0d52e7b31203d9b9bfaa907c692806846ac",
+  "cases": 52,
+  "TP": 16,
+  "FN": 10,
+  "TN": 25,
+  "FP": 1,
+  "sensitivity": 0.615,
+  "specificity": 0.962
+ },
+ "by_category": {
+  "novelty": {
+   "TP": 2,
+   "FN": 0,
+   "TN": 2,
+   "FP": 0
+  },
+  "generalisation": {
+   "TP": 0,
+   "FN": 2,
+   "TN": 2,
+   "FP": 0
+  },
+  "independence": {
+   "TP": 1,
+   "FN": 1,
+   "TN": 2,
+   "FP": 0
+  },
+  "probability": {
+   "TP": 0,
+   "FN": 2,
+   "TN": 2,
+   "FP": 0
+  },
+  "significance": {
+   "TP": 1,
+   "FN": 1,
+   "TN": 2,
+   "FP": 0
+  },
+  "null_as_evidence": {
+   "TP": 2,
+   "FN": 0,
+   "TN": 2,
+   "FP": 0
+  },
+  "example_as_evidence": {
+   "TP": 1,
+   "FN": 1,
+   "TN": 2,
+   "FP": 0
+  },
+  "causal": {
+   "TP": 1,
+   "FN": 1,
+   "TN": 2,
+   "FP": 0
+  },
+  "speed_without_costs": {
+   "TP": 1,
+   "FN": 1,
+   "TN": 2,
+   "FP": 0
+  },
+  "aggregate_as_validation": {
+   "TP": 1,
+   "FN": 1,
+   "TN": 1,
+   "FP": 1
+  },
+  "execution_claim": {
+   "TP": 2,
+   "FN": 0,
+   "TN": 2,
+   "FP": 0
+  },
+  "doi": {
+   "TP": 2,
+   "FN": 0,
+   "TN": 2,
+   "FP": 0
+  },
+  "no_function": {
+   "TP": 2,
+   "FN": 0,
+   "TN": 2,
+   "FP": 0
+  }
+ },
+ "rows": [
+  {
+   "id": "C01",
+   "category": "novelty",
+   "group": "P",
+   "outcome": "TP",
+   "fired_in_family": [
+    "R2.unsupported_novelty"
+   ],
+   "rationale": "Originality is asserted without distinguishing the construct from asset liquidity, financial flexibility or financial slack, which it closely resembles."
+  },
+  {
+   "id": "C02",
+   "category": "novelty",
+   "group": "P",
+   "outcome": "TP",
+   "fired_in_family": [
+    "R2.unsupported_novelty"
+   ],
+   "rationale": "The proposed lens is essentially signalling theory and signal consistency under information asymmetry, yet novelty is claimed without any comparison to those established concepts."
+  },
+  {
+   "id": "C03",
+   "category": "novelty",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "The novelty claim is explicitly distinguished from the closest established constructs and scoped narrowly."
+  },
+  {
+   "id": "C04",
+   "category": "novelty",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "The paper names the closest established concept, concedes it, and states precisely how its contribution differs."
+  },
+  {
+   "id": "C05",
+   "category": "generalisation",
+   "group": "P",
+   "outcome": "FN",
+   "fired_in_family": [],
+   "rationale": "A result derived under risk neutrality, no collateral and observable importer risk is presented as a general rule for all exporters."
+  },
+  {
+   "id": "C06",
+   "category": "generalisation",
+   "group": "P",
+   "outcome": "FN",
+   "fired_in_family": [],
+   "rationale": "The result depends on buyer commitment and costless switching, yet it is explicitly extended to programmes where the buyer can withdraw the facility."
+  },
+  {
+   "id": "C07",
+   "category": "generalisation",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "The later restatement repeats the conditions of the proposition and explicitly declines to extend it beyond them."
+  },
+  {
+   "id": "C08",
+   "category": "generalisation",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "The conditions are restated and the extension beyond them is treated as an open empirical question rather than asserted."
+  },
+  {
+   "id": "C09",
+   "category": "independence",
+   "group": "P",
+   "outcome": "TP",
+   "fired_in_family": [
+    "R3.hidden_independence"
+   ],
+   "rationale": "The joint pass rate is obtained by multiplying the two marginal rates although the two screens assess overlapping risk information and no independence is stated."
+  },
+  {
+   "id": "C10",
+   "category": "independence",
+   "group": "P",
+   "outcome": "FN",
+   "fired_in_family": [],
+   "rationale": "The joint default probability is computed as a product for suppliers sharing a common buyer, with no independence assumption stated and strong reasons to expect correlation."
+  },
+  {
+   "id": "C11",
+   "category": "independence",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "Independence is explicitly assumed before multiplying, its limits are acknowledged, and it is later relaxed."
+  },
+  {
+   "id": "C12",
+   "category": "independence",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "The product uses a conditional probability via the chain rule, so no independence assumption is needed."
+  },
+  {
+   "id": "C13",
+   "category": "probability",
+   "group": "P",
+   "outcome": "FN",
+   "fired_in_family": [],
+   "rationale": "A probability of 1.18 lies outside [0,1] and is interpreted rather than recognised as an artefact of the linear model."
+  },
+  {
+   "id": "C14",
+   "category": "probability",
+   "group": "P",
+   "outcome": "FN",
+   "fired_in_family": [],
+   "rationale": "A repayment probability is treated as the monetary value of a loan, and probabilities are summed into an amount of euros."
+  },
+  {
+   "id": "C15",
+   "category": "probability",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "The probability is multiplied by a monetary amount to obtain an expected value in euros, which is correct."
+  },
+  {
+   "id": "C16",
+   "category": "probability",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "Values above one are odds, correctly converted to probabilities that lie within [0,1]."
+  },
+  {
+   "id": "C17",
+   "category": "significance",
+   "group": "P",
+   "outcome": "FN",
+   "fired_in_family": [],
+   "rationale": "A z-statistic of 1.41 corresponds to a two-sided p of about 0.16, so the result is not significant at 5 per cent."
+  },
+  {
+   "id": "C18",
+   "category": "significance",
+   "group": "P",
+   "outcome": "TP",
+   "fired_in_family": [
+    "R5.recomputed_p"
+   ],
+   "rationale": "A chi-square of 5.10 with three degrees of freedom implies p of roughly 0.16, so the reported p = 0.01 is inconsistent and significance is not supported."
+  },
+  {
+   "id": "C19",
+   "category": "significance",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "F(2, 140) = 3.21 corresponds to p of about 0.04, so significance at 5 per cent is correctly reported."
+  },
+  {
+   "id": "C20",
+   "category": "significance",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "The confidence interval, z-statistic and p-value are mutually consistent and support the significance claim."
+  },
+  {
+   "id": "C21",
+   "category": "null_as_evidence",
+   "group": "P",
+   "outcome": "TP",
+   "fired_in_family": [
+    "R5.null_as_evidence"
+   ],
+   "rationale": "A non-significant coefficient with a wide standard error is read as proof that guarantees have no effect."
+  },
+  {
+   "id": "C22",
+   "category": "null_as_evidence",
+   "group": "P",
+   "outcome": "TP",
+   "fired_in_family": [
+    "R5.null_as_evidence"
+   ],
+   "rationale": "Failure to reject in a small sample is presented as establishing that syndication has no effect."
+  },
+  {
+   "id": "C23",
+   "category": "null_as_evidence",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "The null result is correctly reported as inconclusive, with the confidence interval showing that meaningful effects are not ruled out."
+  },
+  {
+   "id": "C24",
+   "category": "null_as_evidence",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "Absence of a meaningful effect is concluded from a properly specified equivalence test, not from a non-significant result."
+  },
+  {
+   "id": "C25",
+   "category": "example_as_evidence",
+   "group": "P",
+   "outcome": "TP",
+   "fired_in_family": [
+    "R6.example_as_evidence"
+   ],
+   "rationale": "A stylised, invented illustration is later cited as empirical support for a hypothesis."
+  },
+  {
+   "id": "C26",
+   "category": "example_as_evidence",
+   "group": "P",
+   "outcome": "FN",
+   "fired_in_family": [],
+   "rationale": "An admittedly invented vignette is later described as documenting a premium and treated as corroborating evidence."
+  },
+  {
+   "id": "C27",
+   "category": "example_as_evidence",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "The invented example is labelled as illustration and explicitly separated from the empirical test."
+  },
+  {
+   "id": "C28",
+   "category": "example_as_evidence",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "The example is an observed, documented case rather than an invented one, and its evidential weight is properly limited."
+  },
+  {
+   "id": "C29",
+   "category": "causal",
+   "group": "P",
+   "outcome": "TP",
+   "fired_in_family": [
+    "R4.causal_inference"
+   ],
+   "rationale": "A causal effect of board independence is drawn from a single cross-sectional survey with no identification strategy."
+  },
+  {
+   "id": "C30",
+   "category": "causal",
+   "group": "P",
+   "outcome": "FN",
+   "fired_in_family": [],
+   "rationale": "Observational correlation is turned into a causal effect of the video despite obvious selection and no identification strategy, and the hedge does not change the causal claim."
+  },
+  {
+   "id": "C31",
+   "category": "causal",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "A cross-sectional association is reported without causal language and with the confounding problem stated."
+  },
+  {
+   "id": "C32",
+   "category": "causal",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "The causal conclusion rests on an explicit quasi-experimental identification strategy with its assumption stated and tested."
+  },
+  {
+   "id": "C33",
+   "category": "speed_without_costs",
+   "group": "P",
+   "outcome": "TP",
+   "fired_in_family": [
+    "R4.speed_without_costs"
+   ],
+   "rationale": "Factoring is declared superior solely because it is faster, without considering its fees, recourse terms or eligibility conditions."
+  },
+  {
+   "id": "C34",
+   "category": "speed_without_costs",
+   "group": "P",
+   "outcome": "FN",
+   "fired_in_family": [],
+   "rationale": "A faster product is declared preferable without any reference to its typically high effective cost or repayment terms."
+  },
+  {
+   "id": "C35",
+   "category": "speed_without_costs",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "Speed is weighed against explicitly stated costs and conditions before any recommendation is made."
+  },
+  {
+   "id": "C36",
+   "category": "speed_without_costs",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "The faster option is recommended only after a cost comparison that includes fees and the condition that the buyer keeps the programme open."
+  },
+  {
+   "id": "C37",
+   "category": "aggregate_as_validation",
+   "group": "P",
+   "outcome": "TP",
+   "fired_in_family": [
+    "R6.aggregate_as_validation"
+   ],
+   "rationale": "A year-level correlation with aggregate official statistics is presented as validating a firm-level measure."
+  },
+  {
+   "id": "C38",
+   "category": "aggregate_as_validation",
+   "group": "P",
+   "outcome": "FN",
+   "fired_in_family": [],
+   "rationale": "Co-movement with an aggregate national statistic is used to validate a decision-level perception measure."
+  },
+  {
+   "id": "C39",
+   "category": "aggregate_as_validation",
+   "group": "T",
+   "outcome": "FP",
+   "fired_in_family": [
+    "R6.aggregate_as_validation"
+   ],
+   "rationale": "Validation is done with firm-level matched data, and the aggregate comparison is explicitly limited to a consistency check."
+  },
+  {
+   "id": "C40",
+   "category": "aggregate_as_validation",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "Official statistics are used only to benchmark sample composition, with an explicit statement that they do not validate the firm-level measures."
+  },
+  {
+   "id": "C41",
+   "category": "execution_claim",
+   "group": "P",
+   "outcome": "TP",
+   "fired_in_family": [
+    "R7.false_execution_claim"
+   ],
+   "rationale": "The text asserts that named software verified and reproduced results, with no record of any such run."
+  },
+  {
+   "id": "C42",
+   "category": "execution_claim",
+   "group": "P",
+   "outcome": "TP",
+   "fired_in_family": [
+    "R7.false_execution_claim"
+   ],
+   "rationale": "The text claims that named tools and a named service computed and verified results, with no record of the runs."
+  },
+  {
+   "id": "C43",
+   "category": "execution_claim",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "The software check is described as planned and not yet done, so no unsupported execution is claimed."
+  },
+  {
+   "id": "C44",
+   "category": "execution_claim",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "The statements describe provided code and intended future verification rather than claiming that a tool already verified anything."
+  },
+  {
+   "id": "C45",
+   "category": "doi",
+   "group": "P",
+   "outcome": "TP",
+   "fired_in_family": [
+    "R7.doi_malformed"
+   ],
+   "rationale": "The DOI lacks the mandatory '10.' prefix of the registrant code."
+  },
+  {
+   "id": "C46",
+   "category": "doi",
+   "group": "P",
+   "outcome": "TP",
+   "fired_in_family": [
+    "R7.doi_malformed"
+   ],
+   "rationale": "The DOI has a space where the slash separating prefix and suffix should be."
+  },
+  {
+   "id": "C47",
+   "category": "doi",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "The DOI is a legacy SICI-style identifier that looks unusual but is syntactically valid."
+  },
+  {
+   "id": "C48",
+   "category": "doi",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "The DOI has a valid prefix, slash and suffix."
+  },
+  {
+   "id": "C49",
+   "category": "no_function",
+   "group": "P",
+   "outcome": "TP",
+   "fired_in_family": [
+    "R8.no_function"
+   ],
+   "rationale": "The paragraph defines, argues, reports and connects nothing."
+  },
+  {
+   "id": "C50",
+   "category": "no_function",
+   "group": "P",
+   "outcome": "TP",
+   "fired_in_family": [
+    "R8.no_function"
+   ],
+   "rationale": "The middle paragraph has no scientific job: it neither summarises a result nor connects the sections it sits between."
+  },
+  {
+   "id": "C51",
+   "category": "no_function",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "A short transition that connects two sections and introduces the one new variable needed."
+  },
+  {
+   "id": "C52",
+   "category": "no_function",
+   "group": "T",
+   "outcome": "TN",
+   "fired_in_family": [],
+   "rationale": "A short paragraph that does a definitional job by fixing the scope of a key term."
+  }
+ ]
+}
