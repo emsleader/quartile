@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node mcp/server.js",
     "http": "node mcp/server.js --http",
-    "test": "node tests/run.js && node tests/rules/run.js && node tests/bugs/run.js && node tests/phases/run.js && node tests/file_check/run.js && node tests/author/run.js",
+    "test": "node tests/run.js && node tests/rules/run.js && node tests/bugs/run.js && node tests/phases/run.js && node tests/file_check/run.js && node tests/author/run.js && node tests/adversarial/acceptance.test.js",
     "lint": "node scripts/lint.js",
     "test:rules": "node tests/rules/run.js",
     "test:bugs": "node tests/bugs/run.js",
@@ -21,7 +21,8 @@
     "test:phases": "node tests/phases/run.js",
     "test:file-check": "node tests/file_check/run.js",
     "test:author": "node tests/author/run.js",
-    "check:privacy": "node scripts/privacy-scan.js --all"
+    "check:privacy": "node scripts/privacy-scan.js --all",
+    "test:adversarial": "node tests/adversarial/acceptance.test.js"
   },
   "engines": {
     "node": ">=20.10"

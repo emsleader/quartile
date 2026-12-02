@@ -452,6 +452,10 @@
     {
       "name": "validation_run",
       "description": "Measures how well the integrity gate separates meaning-changing edits from meaning-preserving ones, on passages you supply (they are not stored)."
+    },
+    {
+      "name": "adversarial_scientific_reviewer",
+      "description": "A hostile but fair review committee of eight independent automated passes (handling editor, theoretical originality, mathematical and formal theory, economics and financial theory, econometrics and reproducibility, methodology and measurement, citation and scientific integrity, academic writing) that looks for every defensible reason to reject or substantially revise a theoretical, mathematical, empirical, methodological or systematic-review manuscript."
     }
   ],
   "prompts": [
