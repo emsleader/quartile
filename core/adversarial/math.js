@@ -85,11 +85,20 @@ export function limitingCases(expr, domain) {
 const PROB_PRODUCT = /\b(?:P|Pr|p|π)\s*\(\s*([^()]{1,40}?)\s*(?:∩|,|and|\\cap)\s*([^()]{1,40}?)\s*\)\s*=\s*(?:P|Pr|p|π)\s*\(\s*\1\s*\)\s*(?:\*|·|×)?\s*(?:P|Pr|p|π)\s*\(\s*\2\s*\)/u;
 const JOINT_PRODUCT = /\b(joint (?:probability|likelihood)|probability that (?:both|all)|(?:all|both) (?:conditions|requirements|approvals|events) (?:hold|are met|occur))\b[^.]{0,160}\b(product|multipl\w+|equals?\s+[^.]{0,40}(?:×|\*|·))/i;
 const INDEP = /\bindependen(t|ce)\b|\buncorrelated\b|\bi\.i\.d\b|\biid\b|\bconditionally independent\b/i;
+const JOINT_WORDS = /\b(both|joint(ly)?|together|simultaneous(ly)?|in the same (year|period|quarter|month)|all (three|four|of them)|each of the)\b/i;
+const PROB_WORDS = /\b(probabilit\w*|likelihood|chance|odds|acceptance rate|approval rate|default (rate|probability)|rejection rate|success rate)\b/i;
+const NUM_PRODUCT = /\b0?\.\d+\s*(?:x|×|\*|·|times)\s*0?\.\d+\b|\b\d{1,2}(?:\.\d+)?\s*%\s*(?:x|×|\*|·|times)\s*\d{1,2}(?:\.\d+)?\s*%/i;
+const SYM_PRODUCT = /\b(?:Pr?|π|pi|p)\s*[({]\s*\w+\s*[)}]\s*(?:·|×|\*|x)?\s*(?:Pr?|π|pi|p)\s*[({]\s*\w+\s*[)}]|\b(?:π|pi|p)_?\w{1,3}\s*(?:·|×|\*)?\s*(?:π|pi|p)_\w{1,3}\b/;
+const PRODUCT_WORDS = /\b(product of|multipl\w+)\b/i;
 /** Product of probabilities with no independence assumption anywhere in the manuscript. */
 export function hiddenIndependence(paragraphs) {
   const all = paragraphs.map(p => p.text).join("\n"), stated = INDEP.test(all), out = [];
   if (stated) return out;
-  paragraphs.forEach(p => { if (PROB_PRODUCT.test(p.text) || JOINT_PRODUCT.test(p.text)) out.push(p); });
+  paragraphs.forEach(p => {
+    if (PROB_PRODUCT.test(p.text) || JOINT_PRODUCT.test(p.text)) { out.push(p); return; }
+    const sents = p.text.split(/(?<=[.!?])\s+/);
+    if (sents.some(s => (NUM_PRODUCT.test(s) || SYM_PRODUCT.test(s) || PRODUCT_WORDS.test(s)) && (JOINT_WORDS.test(s) || /[({]\s*\w+\s*,\s*\w+\s*[)}]/.test(s))) && PROB_WORDS.test(p.text)) out.push(p);
+  });
   return out;
 }
 /** Probabilities outside [0, 1] and probability language attached to money. */
@@ -99,12 +108,17 @@ export function probabilityMisuse(paragraphs) {
     for (const m of p.text.matchAll(/\b(?:probability|likelihood|chance)\s+(?:of|that)[^.]{0,80}?\b(?:is|equals|=|of)\s+(-?\d+(?:\.\d+)?)(\s*%)?/gi)) { const v = parseFloat(m[1]) / (m[2] ? 100 : 1); if (v < 0 || v > 1) out.push({ p, kind: "probability outside [0, 1]", match: m[0] }); }
     if (/\b(probabilit\w+|likelihood)\b[^.]{0,80}\b(is|are|equals?|measures?|gives?|represents?)\b[^.]{0,40}\b(value|worth|benefit|payoff)\b[^.]{0,40}(€|EUR|\$|USD|HUF|monetary|in money)/i.test(p.text)
       || /\b(option|backup|optionality) value\b[^.]{0,80}\b(is|equals?|=)\b[^.]{0,30}\bprobabilit/i.test(p.text)
-      || /\bprobabilit\w+[^.]{0,60}\b(is|are)\b[^.]{0,20}\b(the )?(monetary|economic) value\b/i.test(p.text)) out.push({ p, kind: "probability read as monetary value", match: p.text.slice(0, 160) });
+      || /\bprobabilit\w+[^.]{0,60}\b(is|are)\b[^.]{0,20}\b(the )?(monetary|economic) value\b/i.test(p.text)) { out.push({ p, kind: "probability read as monetary value", match: p.text.slice(0, 160) }); continue; }
+    // a value introduced as a probability and then used as an amount of money
+    for (const m of p.text.matchAll(/\b(?:probabilit\w*|likelihood|chance)\b[^.]{0,40}?\b(0?\.\d+)\b/gi)) {
+      const v = m[1].replace(/^\./, "0."), money = new RegExp(`(?:€|EUR|USD|\\$|HUF)\\s*${v.replace(".", "\\.")}\\b|\\b${v.replace(".", "\\.")}\\s*(?:€|EUR|USD|euros?|dollars?|forints?)\\b|\\b(book|count|record|add|treat)\\w*\\b[^.]{0,30}\\b${v.replace(".", "\\.")}\\b[^.]{0,20}\\b(euros?|EUR|€|money|cash)`, "i");
+      if (money.test(p.text)) { out.push({ p, kind: "probability read as monetary value", match: p.text.slice(0, 200) }); break; }
+    }
   }
   return out;
 }
-const UNIVERSAL = /\b(for (?:all|every|any)\b|in all cases|always|in general|generally holds|holds universally|universally|regardless of|irrespective of|without exception|necessarily)\b/i;
-const CONDITIONAL = /\b(under (?:assumptions?|conditions?|the assumptions?)|assum(?:e|ing|ption) (?:A\d|\d|that)|if and only if|provided that|when\b[^.]{0,40}\b(?:holds?|is satisfied)|given (?:assumptions?|that)|for (?:the )?case (?:of|where))\b/i;
+const UNIVERSAL = /\b(for (?:all|every|any)\b|in all (cases|settings|markets|contexts|countries)|all (institutional|lending|market) (settings|markets|contexts)|always|in general|generally|holds universally|universally|regardless of|irrespective of|without exception|necessarily|across (all|every|\w+ markets))\b/i;
+const CONDITIONAL = /\b(under (?:assumptions?|conditions?|the assumptions?|symmetric|constant|perfect|risk[- ]neutral)|assum(?:e|ing|ption)s? (?:A\d|\d|that)?|suppose|if and only if|provided that|when\b[^.]{0,40}\b(?:holds?|is satisfied)|given (?:assumptions?|that)|for (?:the )?case (?:of|where)|in a (one|single|two)[- ]period)\b/i;
 /** A proposition stated under conditions and then generalised without them (within the next paragraphs). */
 export function generalisationBeyondProof(paragraphs) {
   const out = [];
