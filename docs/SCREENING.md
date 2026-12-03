@@ -10,19 +10,24 @@
 1. Import the records: `library_import` with the RIS file and `collection: "SLR2"`.
 2. Create the project: `screening_project` action `create`, review `SLR2`, preset `slr2`.
 3. Add reviewers: `screening_project` action `add_reviewer` (reviewer `SMA`, role `owner`; reviewer `R2`, role `reviewer`, `show_suggestions: false`).
-   Each call returns a token once. Send each reviewer the link `https://<server>/screen/?t=<token>`.
+   Each call needs your approval; the reviewer's link is then written to a private file (see Who decides). Send each reviewer their link.
 4. Calibration: `screening_project` action `sample`, name `calibration`, n 48, seed 20261203. Both reviewers screen this sample blind
    (type `calibration` in the sample box on the page). Export with `library_screening` action `export` and run
    `Rscript scripts/screening-agreement.R file.csv SMA R2` for Cohen's kappa (target ≥ 0.70).
 5. Suggestions: `screening_auto` action `run`. Review `screening_auto` action `list`.
-   Objective exclusions (conference, preprint, editorial, not English, retracted) can be confirmed by the owner:
-   `screening_auto` action `apply_objective`, reviewer `SMA` (preview), then again with `confirm: true`.
+   Objective exclusions (conference, preprint, editorial, not English, retracted): `screening_auto` action `apply_objective`,
+   reviewer `SMA` (preview), then `confirm: true` (creates an approval request for exactly those items), approve, and call again with `approval_request_id`.
    Judgement suggestions are never recorded as decisions.
 6. Screening on the page: I = include, U = unclear (full text), E = exclude, 1–9 = exclusion code, Enter = save and next.
 7. 10 % verification: `sample`, name `verification-10pct`, percent 10, seed 20261204. The second reviewer screens it blind.
-8. Conflicts: `screening_conflicts` action `list`, then `resolve` with `resolved_by`. Or use the Conflicts tab on the page (owner/adjudicator).
-9. Unblind after both reviewers have finished: `screening_project` action `unblind`.
+8. Conflicts: `screening_conflicts` action `list`, then `resolve` (needs your approval). Or use the Conflicts tab on the page (owner/adjudicator).
+9. Unblind after both reviewers have finished: `screening_project` action `unblind` (needs your approval).
 10. Export: `screening_export` with a path (Excel), and `library_screening` action `prisma` for PRISMA 2020 counts.
+
+## Who decides (Quartile 0.24.0)
+- Reviewers decide on the screening page, where every call carries their own token. Through the tools, `screening_decide` records a decision only with the deciding reviewer's token; a reviewer name is not enough.
+- These need the author's approval code (or the terminal command): changing the protocol (`configure`), adding or removing reviewers, unblinding, consensus decisions (`screening_conflicts resolve`), and recording objective-rule exclusions (`screening_auto apply_objective` with `confirm: true`; the approval binds exactly the previewed items and codes). The first call creates the request and the second, with `approval_request_id`, applies it.
+- `add_reviewer` writes the reviewer's link to a private file (`$QUARTILE_HOME/screening-links/<review>/<reviewer>.txt`) and does not return the token, so an assistant that sets up a project does not hold reviewers' tokens. On the hosted server there is no private channel: the token is returned once, with a warning.
 
 ## Rules
 - Decisions are always made by a named human reviewer. Rule suggestions are stored separately and marked as suggestions.

@@ -285,6 +285,16 @@ export function listSuggestions(lib, review, { stage = "title_abstract", suggest
 }
 
 /** Turn objective-rule suggestions into decisions of a named human reviewer. Preview unless confirm: true. */
+/** The objective-rule exclusions a confirmation would record, item by item (what an approval binds to). */
+export function objectiveTodo(lib, { review, reviewer, stage = "title_abstract", rules }) {
+  const p = getProject(lib, review);
+  const objective = new Set(p.rules.filter(r => r.kind === "objective").map(r => r.id));
+  const wanted = rules?.length ? rules : [...objective];
+  const bad = wanted.filter(r => !objective.has(r)); if (bad.length) throw new Error("Only objective rules can be applied as decisions. Not objective: " + bad.join(", "));
+  const rows = lib.h.all("SELECT * FROM screening_suggestions WHERE review = ? AND stage = ? AND kind = 'objective'", [review, stage]).filter(r => wanted.includes(r.rule));
+  const done = new Set(lib.h.all("SELECT item_id FROM screening WHERE review = ? AND stage = ? AND reviewer = ?", [review, stage, reviewer]).map(r => r.item_id));
+  return rows.filter(r => !done.has(r.item_id)).map(r => ({ item_id: r.item_id, rule: r.rule, code: r.code })).sort((a, b) => a.item_id.localeCompare(b.item_id));
+}
 export function applyObjective(lib, { review, reviewer, stage = "title_abstract", rules, confirm = false }) {
   const p = getProject(lib, review);
   if (!reviewer || reviewer === CONSENSUS) throw new Error("A named human reviewer must confirm the batch.");
@@ -384,4 +394,4 @@ export async function exportXlsx(lib, review, file) {
   return { file, sheets: wb.worksheets.map(w => w.name), reviewers: people };
 }
 
-export default { WS_SCHEMA, PRESETS, ensureWorkspace, createProject, configureProject, getProject, addReviewer, removeReviewer, reviewers, authenticate, itemView, queue, decide, suggestOne, runSuggestions, listSuggestions, applyObjective, drawSample, conflicts, resolve, setBlind, progress, auditLog, exportXlsx, highlights };
+export default { objectiveTodo, WS_SCHEMA, PRESETS, ensureWorkspace, createProject, configureProject, getProject, addReviewer, removeReviewer, reviewers, authenticate, itemView, queue, decide, suggestOne, runSuggestions, listSuggestions, applyObjective, drawSample, conflicts, resolve, setBlind, progress, auditLog, exportXlsx, highlights };
