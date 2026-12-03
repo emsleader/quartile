@@ -464,6 +464,26 @@
     {
       "name": "writing_governance",
       "description": "Default-deny governance of manuscript editing."
+    },
+    {
+      "name": "screening_auto",
+      "description": "run: applies the project's protocol rules to every record and stores one suggestion per record (exclude with a code, include, or maybe = needs full text) with the matched terms as evidence and a relevance score for ordering."
+    },
+    {
+      "name": "screening_conflicts",
+      "description": "list: records where two or more reviewers disagree on the decision, or on the exclusion code (optionally only inside a named sample, e.g."
+    },
+    {
+      "name": "screening_decide",
+      "description": "view: one record as a reviewer sees it (title, authors, venue, abstract, keywords, DOI link, include/exclude term highlights, the reviewer's own earlier decision; rule suggestion only if this reviewer may see suggestions; other reviewers' decisions only after unblinding)."
+    },
+    {
+      "name": "screening_export",
+      "description": "Writes the screening workspace of a review to an Excel workbook: one sheet per stage with every reviewer's decision, code and note, the consensus decision, the final decision and the rule suggestion; a Codes sheet; and the full Audit log."
+    },
+    {
+      "name": "screening_project",
+      "description": "Apache screening workspace for a systematic review, on the Quartile Library."
     }
   ],
   "prompts": [
