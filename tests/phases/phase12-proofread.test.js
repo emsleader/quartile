@@ -40,7 +40,7 @@ const res = await tool.handler({ files, author_voice: voice, revisions: [
 ] });
 const out = res.files[0].text;
 const L = p => res.log.find(e => e.paragraph === p);
-assert.equal(L(abs).action, "rewritten"); assert.ok(out.includes("The topic matters for owners and lenders."));
+assert.equal(L(abs).action, "verified: awaiting author approval"); assert.ok(!out.includes("The topic matters for owners and lenders."), "SWGP: verification never applies a revision"); assert.match(L(abs).candidate_sha256, /^[0-9a-f]{64}$/);
 assert.equal(L(intro).action, "kept original"); assert.match(L(intro).verify_rewrite, /^fail: .*Numbers/); assert.ok(out.includes("14 months sooner (Smith, 2020)"));
 const r2 = await tool.handler({ files, revisions: [{ file: "manuscript.txt", paragraph: intro, text: "Studies show that leasing helps small firms. Firms that lease replace machines 14 months sooner. Firms vary." }] });
 assert.equal(r2.log.find(e => e.paragraph === intro).action, "kept original"); assert.match(r2.log.find(e => e.paragraph === intro).verify_rewrite, /Citations/);

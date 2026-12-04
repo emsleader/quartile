@@ -60,8 +60,9 @@ assert.equal(merged.items.find(i => i.origin === "candidate_interpretation").rev
 // versioning and author approval (protected contract)
 const kt = await tool("knowledge_extractor");
 await kt.handler({ text: paper, paper_id: "synth-paper", save: true });
-assert.match((await kt.handler({ action: "approve", paper_id: "synth-paper", approve_all: true })).error, /approves/);
-const apr = await kt.handler({ action: "approve", paper_id: "synth-paper", approve_all: true, approver: "Synthetic Author" });
+const { authorApproves, withApproval } = await import("../helpers/approve.js");
+assert.equal((await kt.handler({ action: "approve", paper_id: "synth-paper", approve_all: true, approver: "Synthetic Author" })).needs_approval, true, "a name is not approval");
+const apr = await withApproval(kt, { action: "approve", paper_id: "synth-paper", approve_all: true });
 assert.equal(apr.version, 2); assert.match(apr.record, /^USER DECISION/); assert.ok(KN.contract(KN.load("synth-paper")).length > 0);
 
 // T27: GBER Episode B

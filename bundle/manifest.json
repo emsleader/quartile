@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "quartile",
   "display_name": "Quartile",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "description": "Write at Q1. Keep every number. Checks for business and economics manuscripts: meaning guard, simulated review committee, statistics validated against R, references, local library, paper history and file properties.",
   "long_description": "Quartile checks academic manuscripts without changing their science. verify_rewrite blocks any revision that adds or changes numbers, citations, protected constructs, names or causal claims. check_statistics recomputes p-values from reported t, F, r, chi-square and z, and checks coefficient/SE against reported t, p and significance stars. analyze_manuscript and desk_screen run the five usual desk-rejection checks. Results appear as an interactive Quartile card. All checks run locally on your computer; nothing is sent anywhere. The optional full-text corpus (a private folder, for example in Google Drive) lets Quartile learn section-level patterns from up to 500 open-access Q1 papers; it is used for patterns only and every inspired rewrite is checked for copied wording.",
   "author": {
@@ -456,6 +456,38 @@
     {
       "name": "adversarial_scientific_reviewer",
       "description": "A hostile but fair review committee of eight independent automated passes (handling editor, theoretical originality, mathematical and formal theory, economics and financial theory, econometrics and reproducibility, methodology and measurement, citation and scientific integrity, academic writing) that looks for every defensible reason to reject or substantially revise a theoretical, mathematical, empirical, methodological or systematic-review manuscript."
+    },
+    {
+      "name": "author_approve",
+      "description": "The only way an approval request becomes approved through the tools: the author reads a 6-digit one-time code from their authenticator app and gives it, together with the request id, in this call."
+    },
+    {
+      "name": "writing_governance",
+      "description": "Default-deny governance of manuscript editing."
+    },
+    {
+      "name": "manuscript_reconstruction",
+      "description": "Controlled workflow for rebuilding a frozen manuscript into a new master version without changing its science."
+    },
+    {
+      "name": "screening_auto",
+      "description": "run: applies the project's protocol rules to every record and stores one suggestion per record (exclude with a code, include, or maybe = needs full text) with the matched terms as evidence and a relevance score for ordering."
+    },
+    {
+      "name": "screening_conflicts",
+      "description": "list: records where two or more reviewers disagree on the decision, or on the exclusion code (optionally only inside a named sample, e.g."
+    },
+    {
+      "name": "screening_decide",
+      "description": "view: one record as a reviewer sees it (title, authors, venue, abstract, keywords, DOI link, include/exclude term highlights, the reviewer's own earlier decision; rule suggestion only if this reviewer may see suggestions; other reviewers' decisions only after unblinding)."
+    },
+    {
+      "name": "screening_export",
+      "description": "Writes the screening workspace of a review to an Excel workbook: one sheet per stage with every reviewer's decision, code and note, the consensus decision, the final decision and the rule suggestion; a Codes sheet; and the full Audit log."
+    },
+    {
+      "name": "screening_project",
+      "description": "Apache screening workspace for a systematic review, on the Quartile Library."
     }
   ],
   "prompts": [

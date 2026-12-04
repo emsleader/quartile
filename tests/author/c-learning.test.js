@@ -50,8 +50,9 @@ LE.propose(); assert.ok(S.load().proposals.some(p => p.key === "tag:agency_activ
 await (async () => { const zz = new JSZip(); const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'; zz.file("word/document.xml", `<w:document ${W}><w:body><w:p><w:r><w:t>Evidence on </w:t></w:r><w:del w:author="E"><w:r><w:delText>expected time to usable funds</w:delText></w:r></w:del><w:ins w:author="E"><w:r><w:t>timing</w:t></w:r></w:ins><w:r><w:t> is thin.</w:t></w:r></w:p></w:body></w:document>`); await it.handler({ docx_base64: (await zz.generateAsync({ type: "nodebuffer" })).toString("base64"), document_id: "doc-d" }); })();
 // author feedback: approval needs the author; reject stops proposals
 const fb = await tool("author_style_feedback");
-assert.equal((await fb.handler({ key: "tag:agency_active_voice", decision: "approve" })).code, "E_APPROVAL_REQUIRED");
-const ap = await fb.handler({ key: "tag:agency_active_voice", decision: "approve", confirmed_by_author: true, value: "Report research actions in the active voice with 'we' in co-authored work; keep the passive where the actor does not matter." });
+const { authorApproves, withApproval } = await import("../helpers/approve.js");
+{ const q = await fb.handler({ key: "tag:agency_active_voice", decision: "approve", confirmed_by_author: true }); assert.equal(q.needs_approval, true, "confirmed_by_author is not approval"); }
+const ap = await withApproval(fb, { key: "tag:agency_active_voice", decision: "approve", value: "Report research actions in the active voice with 'we' in co-authored work; keep the passive where the actor does not matter." });
 assert.match(ap.record, /^USER DECISION — \d{4}-\d{2}-\d{2} — synth-author: approve/); assert.equal(S.load().entries.find(e => e.entry_id === ap.entry_id).verification_status, "confirmed");
 await fb.handler({ key: "tag:concision", decision: "reject" }); assert.match(LE.learn().candidates.find(c => c.key === "tag:concision").status, /rejected/);
 // validation by document; rollback of an import
