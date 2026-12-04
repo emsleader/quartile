@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node mcp/server.js",
     "http": "node mcp/server.js --http",
-    "test": "node tests/run.js && node tests/rules/run.js && node tests/bugs/run.js && node tests/phases/run.js && node tests/file_check/run.js && node tests/author/run.js && node tests/adversarial/acceptance.test.js && node tests/adversarial/omml.test.js && node tests/governance/acceptance.test.js",
+    "test": "node tests/run.js && node tests/rules/run.js && node tests/bugs/run.js && node tests/phases/run.js && node tests/file_check/run.js && node tests/author/run.js && node tests/adversarial/acceptance.test.js && node tests/adversarial/omml.test.js && node tests/governance/acceptance.test.js && node tests/reconstruction/reconstruction.test.js",
     "lint": "node scripts/lint.js",
     "test:rules": "node tests/rules/run.js",
     "test:bugs": "node tests/bugs/run.js",
@@ -25,6 +25,7 @@
     "test:adversarial": "node tests/adversarial/acceptance.test.js && node tests/adversarial/omml.test.js",
     "test:holdout": "node tests/adversarial/holdout/run.js",
     "test:governance": "node tests/governance/acceptance.test.js",
+    "test:reconstruction": "node tests/reconstruction/reconstruction.test.js",
     "approve": "node scripts/quartile-approve.js"
   },
   "engines": {

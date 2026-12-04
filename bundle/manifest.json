@@ -466,6 +466,10 @@
       "description": "Default-deny governance of manuscript editing."
     },
     {
+      "name": "manuscript_reconstruction",
+      "description": "Controlled workflow for rebuilding a frozen manuscript into a new master version without changing its science."
+    },
+    {
       "name": "screening_auto",
       "description": "run: applies the project's protocol rules to every record and stores one suggestion per record (exclude with a code, include, or maybe = needs full text) with the matched terms as evidence and a relevance score for ordering."
     },

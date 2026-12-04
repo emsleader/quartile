@@ -22,6 +22,12 @@
   - Screening web page at /screen on the HTTP server (QUARTILE_SCREENING=0 turns it off) and `node scripts/screening-web.js` for local use: one record at a time, include/exclude term highlighting, keyboard shortcuts (I, U, E, 1–9, Enter, ←), conflicts view for the owner and adjudicator. Every call needs the reviewer's own token; blind mode is enforced on the server.
   - Agreement statistics stay in R (scripts/screening-agreement.R).
   - Screening through the tools follows the 0.24.0 approval gate: `screening_decide` needs the deciding reviewer's token; protocol changes, adding and removing reviewers, unblinding, consensus decisions and confirmed objective exclusions need the author's approval; reviewer tokens are written to a private file instead of being returned (hosted server: returned once, with a warning). Test: `tests/phases/phase14b-screening-guard.test.js`.
+- New tool `manuscript_reconstruction` (RECON 1.0): a controlled workflow for rebuilding a frozen manuscript into a new master version without changing its science. See `docs/reconstruction/README.md`.
+  - `protocol`: the seven steps, hard boundaries and fixed deliverable names. `registers`: empty working registers (source inventory, claim register, paragraph and sentence roles, change log, mathematics, execution log, number registry, reference register, gate report, decision template) in a new dated folder.
+  - `voice_scan`: diagnostics for the voice rules (stock words and phrases, items to read, sentence-length median, CV and share over 35 words, opener types and repeats, first-person research actions, sentences with numbers). There is no score and there are no targets. `word_count`: counts each part of the manuscript apart.
+  - `gate_report`: the author's own gates only; a PASS without evidence is NOT RUN, and unknown gate ids are refused. `profile_check`: a private paper profile, refused if it is stored inside the repository.
+  - `decision_draft`, `decision_record` and `decision_list`: decision packages whose outcome is recorded only through the author approval gate.
+  - Paper-specific material (sources, gates, formal core, journal) stays in private profiles and is not part of the repository.
 - New test suite `tests/governance/acceptance.test.js` (the ten SWGP acceptance tests) and `tests/helpers/approve.js`.
 
 ## 0.23.0 (2026-12-01) — persistent personal author identity
