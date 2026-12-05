@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/emsleader/quartile/schemas/redundancy_finding.schema.json",
+  "title": "RedundancyFinding",
+  "type": "object",
+  "required": [
+    "finding_id",
+    "passages",
+    "shared_meaning",
+    "differences_in_evidence_or_scope",
+    "recommended_primary_location",
+    "suggested_action",
+    "confidence",
+    "information_loss_risk"
+  ],
+  "properties": {
+    "finding_id": {
+      "type": "string"
+    },
+    "passages": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "text",
+          "section"
+        ]
+      }
+    },
+    "shared_meaning": {
+      "type": "string"
+    },
+    "differences_in_evidence_or_scope": {
+      "type": "string"
+    },
+    "recommended_primary_location": {
+      "type": "string"
+    },
+    "suggested_action": {
+      "type": "string"
+    },
+    "confidence": {
+      "type": "number"
+    },
+    "information_loss_risk": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "protected_reason": {
+      "type": "string"
+    }
+  },
+  "$comment": "Version 1. The containing report carries the version."
+}

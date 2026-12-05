@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/emsleader/quartile/schemas/author_profile.schema.json",
+  "title": "Quartile AuthorProfile (one version)",
+  "type": "object",
+  "required": ["author_id", "schema_version", "profile_version", "created", "reason", "entries", "calibration_metadata", "privacy_preferences", "authorised_processing", "paper_specific_overrides"],
+  "additionalProperties": false,
+  "properties": {
+    "author_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,60}$" },
+    "schema_version": { "const": 2 },
+    "profile_version": { "type": "integer", "minimum": 1 },
+    "created": { "type": "string" },
+    "reason": { "type": "string" },
+    "parent_version": { "type": ["integer", "null"] },
+    "enabled": { "type": "boolean" },
+    "entries": { "type": "array", "items": { "$ref": "#/$defs/entry" } },
+    "proposals": { "type": "array", "items": { "type": "object" } },
+    "baselines": { "type": "object", "additionalProperties": { "type": "object" } },
+    "calibration_metadata": { "type": ["object", "null"] },
+    "privacy_preferences": { "type": "object" },
+    "authorised_processing": { "type": "array", "items": { "type": "object", "required": ["destination", "enabled_at"], "properties": { "destination": { "type": "string" }, "purpose": { "type": "string" }, "enabled_at": { "type": "string" } } } },
+    "paper_specific_overrides": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": ["entry_id", "field", "value", "source", "date", "verification_status", "scope", "confidence", "confidence_method", "privacy_class", "enabled"],
+      "additionalProperties": false,
+      "properties": {
+        "entry_id": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$" },
+        "field": { "enum": ["confirmed_biography", "expertise", "research_portfolio", "intellectual_preferences", "argumentation_patterns", "genre_preferences", "multilingual_examples", "editorial_rules", "protected_terms", "author_decisions"] },
+        "title": { "type": "string" },
+        "value": { "type": "string", "minLength": 1 },
+        "check": {
+          "type": "object", "additionalProperties": false, "required": ["type"],
+          "properties": { "type": { "enum": ["avoid", "prefer", "spelling", "person"] }, "pattern": { "type": "string" }, "replacement": { "type": "string" }, "variant": { "enum": ["british", "american"] }, "person": { "enum": ["I", "we"] } }
+        },
+        "source": { "type": "string", "minLength": 1 },
+        "date": { "type": "string" },
+        "verification_status": { "enum": ["confirmed", "instructed", "observed", "provisional"] },
+        "scope": {
+          "type": "object", "additionalProperties": false,
+          "properties": { "genre": { "enum": ["academic", "business", "correspondence", "spoken"] }, "language": { "type": "string" }, "section": { "type": "string" }, "paper_type": { "type": "string" }, "audience": { "type": "string" } }
+        },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "confidence_method": { "type": "string" },
+        "privacy_class": { "enum": ["public", "private", "sensitive_excluded"] },
+        "enabled": { "type": "boolean" },
+        "evidence": { "type": "array", "items": { "type": "object" } }
+      }
+    }
+  }
+}

@@ -49,7 +49,7 @@ const ui = (invoking, invoked) => ({ ui: { resourceUri: WIDGET_URI }, "ui/resour
 const RO = { readOnlyHint: true, openWorldHint: false, destructiveHint: false };
 
 function build() {
-  const s = new McpServer({ name: "quartile", version: VERSION }, { instructions: "Quartile checks academic business and economics manuscripts without changing their science. Call q1_style_guide before rewriting. After rewriting any paragraph, call verify_rewrite with the original and the revision and keep the original whenever pass is false. Never present simulated reviewer output as a real journal decision. Statistics checks show consistency, not who produced a number. The full-text corpus is for patterns only (structure, section lengths, moves, voice): never copy wording from it, and run corpus_originality on any text written with its help." });
+  const s = new McpServer({ name: "quartile", version: VERSION }, { instructions: "Quartile checks academic business and economics manuscripts without changing their science. Call q1_style_guide before rewriting. After rewriting any paragraph, call verify_rewrite with the original and the revision and keep the original whenever pass is false. Never present simulated reviewer output as a real journal decision. Statistics checks show consistency, not who produced a number. The full-text corpus is for patterns only (structure, section lengths, moves, voice): never copy wording from it, and run corpus_originality on any text written with its help. Before writing or editing for an author who has a Quartile author profile (local installs), call author_context_select and follow its effective rules; make changes through academic_revision so each one is checked and logged. Detector scores are diagnostics, never targets." });
 
   // FER case-specific, strictly read-only research-validation workflow (no microdata uploaded).
   s.registerTool("fer_literature_index", { title: "FER literature research candidate index", description: "Search the 100 Scite-DOI-verified research paper CANDIDATES by title, DOI, journal, topic group or year. Metadata only. A DOI is not evidence of Q1 2025 classification or full-text reading; results show explicit status and never assert all papers were read.", inputSchema: { query: z.string().max(350).optional(), topic_group: z.enum(["0","1","2","3","4"]).optional(), year_from: z.number().int().optional(), year_to: z.number().int().optional(), offset: z.number().int().min(0).default(0), limit: z.number().int().min(1).max(100).default(20) }, annotations: RO },
@@ -103,8 +103,8 @@ function build() {
     async ({ text, sources, use_corpus }) => { const look = use_corpus ? await CP.sentenceLookup().catch(() => null) : null; return json(L.Integrity.screen(text, sources.map((x, i) => ({ id: "s" + i, ...x })), look), "integrity"); });
 
   // ---- authorship-neutral style signal, number tracing, readiness ----
-  s.registerTool("ai_style_check", { title: "AI-style signal with fixes", description: "Scores surface patterns common in unedited AI prose (stock words, dashes, 'not X but Y' contrasts, three-item lists, staged openers, summary closers, uniform sentence length) against typical journal prose, with the formula, each feature's contribution, and sentence-level fixes that already passed verify_rewrite (pass them to apply_replacements). A style signal, not proof of authorship.", inputSchema: { text: txt }, annotations: RO, _meta: ui("Measuring AI-style patterns", "AI-style signal ready") },
-    async ({ text }) => json(AI.check(text)));
+  s.registerTool("ai_style_check", { title: "AI-style signal with fixes", description: "Scores surface patterns common in unedited AI prose (stock words, dashes, 'not X but Y' contrasts, three-item lists, staged openers, summary closers, uniform sentence length) against typical journal prose, with the formula, each feature's contribution, and sentence-level fixes that already passed verify_rewrite (pass them to apply_replacements). A style signal, not proof of authorship.", inputSchema: { text: txt, signal: z.boolean().optional().describe("Optional diagnostic: add burstiness and the fitted logistic model, if one is installed (off by default)"), perplexity: z.boolean().optional().describe("With signal: add perplexity from a small open language model installed locally (never downloaded unless allowed)") }, annotations: RO, _meta: ui("Measuring AI-style patterns", "AI-style signal ready") },
+    async ({ text, signal, perplexity }) => json(signal ? { ...AI.check(text), signal: await (await import("../core/detector/aisignal.js")).default.signal(text, { perplexity: !!perplexity }) } : AI.check(text)));
   s.registerTool("number_registry", { title: "Number registry (trace numbers to R/Stata output)", description: "Lists every reported estimate, statistic and percentage in the manuscript and matches each to the raw software output you supply (R, Stata, SPSS, Python or EViews logs, or a CSV of estimates), allowing for rounding, dropped leading zeros, percentages of proportions and sign. Flags numbers with no source, truncation instead of rounding, sign differences, and numbers in the abstract or conclusion that never appear in the results.", inputSchema: { text: txt, outputs: z.array(z.object({ name: z.string(), text: z.string().min(1).max(2000000) })).max(30).default([]) }, annotations: RO, _meta: ui("Tracing numbers", "Number registry ready") },
     async ({ text, outputs }) => json(REG.registry(text, outputs)));
   s.registerTool("submission_readiness", { title: "Submission readiness score", description: "A 0-100 pre-submission score built from the desk screen, statistics, references, business-research design, Q1 rules, AI-style signal and (if outputs are given) the number registry, with every penalty listed and the formula. It counts fixable problems; it does not predict acceptance.", inputSchema: { text: txt, journal: z.string().optional(), guidelines: z.string().max(20000).optional(), outputs: z.array(z.object({ name: z.string(), text: z.string().min(1).max(2000000) })).max(30).default([]), docx_path: z.string().optional().describe("The .docx you will submit: its file properties are checked with file_check (read only)"), docx_base64: z.string().max(40000000).optional().describe("The same .docx as base64"), anonymised: z.boolean().optional().describe("The .docx must be blinded") }, annotations: RO, _meta: ui("Scoring readiness", "Readiness ready") },
@@ -185,6 +185,7 @@ function build() {
 
 async function main() {
   if (process.argv.includes("--http")) {
+    process.env.QUARTILE_TRANSPORT = "http";
     const { default: express } = await import("express");
     const { StreamableHTTPServerTransport } = await import("@modelcontextprotocol/sdk/server/streamableHttp.js");
     const app = express(); app.use(express.json({ limit: "6mb" }));
@@ -197,7 +198,10 @@ async function main() {
       if (token && req.headers.authorization !== "Bearer " + token) return res.status(401).json({ error: "unauthorized" });
       const server = build(), transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
       res.on("close", () => { transport.close(); server.close(); });
-      await server.connect(transport); await transport.handleRequest(req, res, req.body);
+      // author identity (PRV-04): only a bearer token mapped to an author in QUARTILE_AUTHOR_TOKENS opens a profile
+      const { identityFromHeader, withIdentity } = await import("../core/author/auth.js");
+      const identity = identityFromHeader(req.headers.authorization) || { transport: "http", author_id: null };
+      await withIdentity(identity, async () => { await server.connect(transport); await transport.handleRequest(req, res, req.body); });
     });
     const deny = (_, res) => res.status(405).json({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed (stateless server)" }, id: null });
     app.get(route, deny); app.delete(route, deny);

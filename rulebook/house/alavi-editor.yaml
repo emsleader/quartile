@@ -1,0 +1,178 @@
+# House style of Seyed Mehdi Alavi's editor, taken by the author from the editor's own text and 110 edits to SLR1
+# (28 November 2026). Opt-in: these rules are NOT loaded by committee_review or style_check (they live in a
+# subfolder). Run them with the house_style tool. Wording of every message is Quartile's own.
+source:
+  id: HOUSE_ALAVI_EDITOR
+  citation: "House style guide of S. M. Alavi (EMS Leader), from the editor's text and edits to SLR1, 28 November 2026"
+  profile:
+    mean_sentence_words: 25
+    usual_sentence_words: [14, 32]
+    semicolon_lists: "findings with their citations are joined by semicolons in one sentence (more than 100 times in SLR1)"
+    spelling: British (-ise)
+    numbers: "words at the start of a sentence and from one to ten; digits above ten; each count next to its denominator"
+    measured_by: author, on SLR1 (not measured by Quartile)
+rules:
+  - id: HSE-CONN-01
+    title: "Stock connective (However, Moreover, Furthermore, Thus)"
+    role: writing
+    severity: minor
+    confidence: medium
+    designs: [all]
+    check: pattern
+    flags: u
+    pattern: '(?:^|;\s+)(?:However|Moreover|Furthermore|Thus|Additionally|In addition|Hence)\b'
+    where: all
+    source_ref: "House guide 1: no However, Moreover, Furthermore or Thus in the whole SLR1 text; the link comes from the content"
+    message: "Stock connective '{match}'."
+    fix: "Delete it and let the sentence carry the link: name the contrast or the consequence in the sentence itself."
+    tests:
+      positive: [tests/house/HSE-CONN-01/pos_1.txt]
+      negative: [tests/house/HSE-CONN-01/neg_1.txt, tests/house/HSE-CONN-01/neg_2.txt]
+  - id: HSE-SERIAL-01
+    title: "Missing serial (Oxford) comma"
+    role: writing
+    severity: minor
+    confidence: low
+    designs: [all]
+    check: pattern
+    flags: u
+    pattern: '\b[\p{Ll}][\p{L}-]*,\s+(?!(?:and|or|but|nor|yet|so|which|that|who|whom|whose|where|when|while|because|then|as|if|although|though|not|the|a|an|we|they|it|this|these|those)\b)[\p{Ll}][\p{L}-]*(?:\s+[\p{Ll}][\p{L}-]*)?\s+(?:and|or)\s+[\p{Ll}][\p{L}-]*'
+    except: '\(([^()]*\b(?:19|20)\d{2})[^()]*\)'
+    where: all
+    source_ref: "House guide 4: 'X, Y, and Z'; the editor added the serial comma wherever it was missing"
+    message: "List without a serial comma: '{match}'."
+    fix: "Add a comma before the last 'and' or 'or': 'X, Y, and Z'."
+    note: "Lower-case list items only, so author lists and names are not flagged; sentences with a parenthetical citation are skipped."
+    tests:
+      positive: [tests/house/HSE-SERIAL-01/pos_1.txt]
+      negative: [tests/house/HSE-SERIAL-01/neg_1.txt, tests/house/HSE-SERIAL-01/neg_2.txt, tests/house/HSE-SERIAL-01/neg_3.txt]
+  - id: HSE-DASH-01
+    title: "Spaced dash used to join clauses"
+    role: writing
+    severity: minor
+    confidence: medium
+    designs: [all]
+    check: pattern
+    flags: u
+    pattern: '\S\s+(?:—|–|--)\s+\S'
+    where: all
+    source_ref: "House guide 4: an unspaced em dash only for a definition ('a financing route—any source or instrument—exists'); never to join sentences"
+    message: "Spaced dash: '{match}'."
+    fix: "Use a full stop, a semicolon or a comma. Keep an unspaced em dash only around a definition."
+    tests:
+      positive: [tests/house/HSE-DASH-01/pos_1.txt]
+      negative: [tests/house/HSE-DASH-01/neg_1.txt, tests/house/HSE-DASH-01/neg_2.txt]
+  - id: HSE-BRIT-01
+    title: "American spelling"
+    role: writing
+    severity: minor
+    confidence: medium
+    designs: [all]
+    check: pattern
+    pattern: '\b(?:analyz(?:e|es|ed|ing)|organiz(?:e|es|ed|ing|ation|ations|ational)|synthesiz(?:e|es|ed|ing)|summariz(?:e|es|ed|ing)|characteriz(?:e|es|ed|ing)|categoriz(?:e|es|ed|ing)|prioritiz(?:e|es|ed|ing)|emphasiz(?:e|es|ed|ing)|recogniz(?:e|es|ed|ing)|behaviors?|behavioral|modeling|modeled|labeled|labeling|favorable|center(?:s|ed)?)\b'
+    except: '\(([^()]*\b(?:19|20)\d{2})[^()]*\)|https?://|doi:'
+    where: all
+    source_ref: "House guide 5: British spelling (analyse, organised, synthesised, behaviour, modelling)"
+    message: "American spelling '{match}'."
+    fix: "Use the British form: analyse, organise, synthesise, behaviour, modelling, labelled, favourable, centre."
+    note: "Titles of cited works keep their own spelling, so sentences with a citation, URL or DOI are skipped."
+    tests:
+      positive: [tests/house/HSE-BRIT-01/pos_1.txt]
+      negative: [tests/house/HSE-BRIT-01/neg_1.txt, tests/house/HSE-BRIT-01/neg_2.txt]
+  - id: HSE-CITE-01
+    title: "'and' inside a parenthetical citation"
+    role: writing
+    severity: minor
+    confidence: high
+    designs: [all]
+    check: pattern
+    flags: u
+    pattern: '\((?:[^()]*;\s*)?\p{Lu}[\p{L}''-]+(?:,\s*\p{Lu}[\p{L}''-]+)*,?\s+and\s+\p{Lu}[\p{L}''-]+,\s*(?:19|20)\d{2}'
+    where: all
+    source_ref: "House guide 6 (APA): '&' inside the parentheses: (Hoshi & Shibuya, 2026)"
+    message: "Parenthetical citation with 'and': '{match}'."
+    fix: "Use '&' inside the parentheses: (Author & Author, year)."
+    tests:
+      positive: [tests/house/HSE-CITE-01/pos_1.txt]
+      negative: [tests/house/HSE-CITE-01/neg_1.txt, tests/house/HSE-CITE-01/neg_2.txt]
+  - id: HSE-CITE-02
+    title: "'&' in a narrative citation"
+    role: writing
+    severity: minor
+    confidence: high
+    designs: [all]
+    check: pattern
+    flags: u
+    pattern: '\p{Lu}[\p{L}''-]+\s+&\s+\p{Lu}[\p{L}''-]+\s+\((?:19|20)\d{2}'
+    where: all
+    source_ref: "House guide 6 (APA): 'and' in running text: 'Levenson and Willard (2000)'"
+    message: "Narrative citation with '&': '{match}'."
+    fix: "Use 'and' in running text: Author and Author (year)."
+    tests:
+      positive: [tests/house/HSE-CITE-02/pos_1.txt]
+      negative: [tests/house/HSE-CITE-02/neg_1.txt, tests/house/HSE-CITE-02/neg_2.txt]
+  - id: HSE-NUM-01
+    title: "Sentence starts with a numeral"
+    role: writing
+    severity: minor
+    confidence: high
+    designs: [all]
+    check: pattern
+    flags: u
+    pattern: '^\d+(?:[.,]\d+)?%?\s'
+    where: all
+    source_ref: "House guide 7: a number at the start of a sentence is written in words ('Twenty-two ...')"
+    message: "Sentence starts with the numeral '{match}'."
+    fix: "Write the number in words ('Twenty-two studies ...') or reorder the sentence."
+    tests:
+      positive: [tests/house/HSE-NUM-01/pos_1.txt]
+      negative: [tests/house/HSE-NUM-01/neg_1.txt, tests/house/HSE-NUM-01/neg_2.txt]
+  - id: HSE-NUM-02
+    title: "Count from one to nine written as a digit"
+    role: writing
+    severity: note
+    confidence: low
+    designs: [all]
+    check: pattern
+    flags: u
+    pattern: '(?<!(?:Table|Figure|Fig\.|Section|Stage|Step|Appendix|Model|Wave|Phase|Chapter|Panel|Column|Row|H|P|RQ|Q|SLR|Paper|Study|version|p\.|pp\.|No\.)\s)(?<![\d.,:/-])\b[1-9]\s+(?=[\p{Ll}]{3,})(?!per\b|percent|percentage|points?\b|years?\b|months?\b|weeks?\b|days?\b|hours?\b|minutes?\b|km\b|kg\b|mm\b|cm\b)'
+    except: '[=<>±]'
+    where: all
+    source_ref: "House guide 7: numbers up to ten in words (seven, nine, ten); above ten in digits (16 models, 41 studies)"
+    message: "Small count written as a digit: '{match}'."
+    fix: "Write counts from one to ten in words ('seven studies'); keep digits for units, statistics, labels and numbers above ten."
+    note: "Labels (Table 3, H2, Stage 4), units, durations and sentences with statistics are skipped."
+    tests:
+      positive: [tests/house/HSE-NUM-02/pos_1.txt]
+      negative: [tests/house/HSE-NUM-02/neg_1.txt, tests/house/HSE-NUM-02/neg_2.txt]
+  - id: HSE-VERB-01
+    title: "'prove' or 'demonstrate' for empirical evidence"
+    role: writing
+    severity: minor
+    confidence: medium
+    designs: [all]
+    check: pattern
+    pattern: '\b(?:prov(?:e|es|ed|en|ing)|demonstrat(?:e|es|ed|ing))\b'
+    negation: scope
+    where: all
+    source_ref: "House guide 8: verbs keep the size of the evidence (show, find, support, suggest); prove and demonstrate are not used"
+    message: "Evidence verb too strong: '{match}'."
+    fix: "Use show, find, support or suggest, at the strength the design carries."
+    tests:
+      positive: [tests/house/HSE-VERB-01/pos_1.txt]
+      negative: [tests/house/HSE-VERB-01/neg_1.txt, tests/house/HSE-VERB-01/neg_2.txt]
+  - id: HSE-WORD-01
+    title: "Word on the house blacklist"
+    role: writing
+    severity: minor
+    confidence: medium
+    designs: [all]
+    check: pattern
+    pattern: '\b(?:delv(?:e|es|ed|ing)|pivotal|crucial(?:ly)?|landscape|nuanced|plays? an? (?:vital|key|crucial|pivotal) role)\b'
+    where: all
+    source_ref: "House guide 10: simple, exact words (use, show, find, because); not delve, pivotal, crucial, landscape, nuanced, plays a vital role"
+    message: "Blacklisted word: '{match}'."
+    fix: "Say exactly what it does or why it matters, in plain words."
+    tests:
+      positive: [tests/house/HSE-WORD-01/pos_1.txt]
+      negative: [tests/house/HSE-WORD-01/neg_1.txt, tests/house/HSE-WORD-01/neg_2.txt]

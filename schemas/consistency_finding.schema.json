@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/emsleader/quartile/schemas/consistency_finding.schema.json",
+  "title": "ConsistencyFinding",
+  "type": "object",
+  "required": [
+    "finding_id",
+    "passages",
+    "type",
+    "explanation",
+    "severity",
+    "confidence",
+    "detection",
+    "requires_author_approval"
+  ],
+  "properties": {
+    "finding_id": {
+      "type": "string"
+    },
+    "passages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "text",
+          "location"
+        ]
+      }
+    },
+    "type": {
+      "type": "string"
+    },
+    "explanation": {
+      "type": "string"
+    },
+    "severity": {
+      "enum": [
+        "blocking",
+        "major",
+        "minor"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "detection": {
+      "enum": [
+        "deterministic",
+        "semantic_requires_judgement"
+      ]
+    },
+    "proposed_minimal_correction": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "requires_author_approval": {
+      "const": true
+    }
+  },
+  "$comment": "Version 1. The containing report carries the version."
+}

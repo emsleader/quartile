@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "quartile",
   "display_name": "Quartile",
-  "version": "0.20.0",
+  "version": "0.23.0",
   "description": "Write at Q1. Keep every number. Checks for business and economics manuscripts: meaning guard, simulated review committee, statistics validated against R, references, local library, paper history and file properties.",
   "long_description": "Quartile checks academic manuscripts without changing their science. verify_rewrite blocks any revision that adds or changes numbers, citations, protected constructs, names or causal claims. check_statistics recomputes p-values from reported t, F, r, chi-square and z, and checks coefficient/SE against reported t, p and significance stars. analyze_manuscript and desk_screen run the five usual desk-rejection checks. Results appear as an interactive Quartile card. All checks run locally on your computer; nothing is sent anywhere. The optional full-text corpus (a private folder, for example in Google Drive) lets Quartile learn section-level patterns from up to 500 open-access Q1 papers; it is used for patterns only and every inspired rewrite is checked for copied wording.",
   "author": {
@@ -102,6 +102,10 @@
       "description": "Flags any sentence that shares 8 or more consecutive words with a paper in the corpus."
     },
     {
+      "name": "house_style",
+      "description": "Checks a text against an opt-in house style profile (alavi-editor: the editor's style from SLR1), with sentence-length and semicolon measures."
+    },
+    {
       "name": "integrity_screen",
       "description": "Pre-submission plagiarism and text-recycling screen aligned with the COPE flowchart 'Plagiarism in a submitted manuscript' (doi:10.24318/cope.2019.2.1)."
     },
@@ -119,11 +123,11 @@
     },
     {
       "name": "prose_check",
-      "description": "Offline check of redundancy (Garner), wordy phrases, needless word variants, clich\u00e9s, intensifiers and repeated words, with Flesch, Flesch-Kincaid and Gunning fog readability."
+      "description": "Offline check of redundancy (Garner), wordy phrases, needless word variants, clichés, intensifiers and repeated words, with Flesch, Flesch-Kincaid and Gunning fog readability."
     },
     {
       "name": "run_statistics",
-      "description": "Runs fixed, open statistical procedures in R on a dataset (CSV, Excel .xlsx or SPSS .sav): descriptives, frequencies, crosstab with chi-square/Fisher and Cram\u00e9r's V, t-tests (independent with Welch, Student, Levene an..."
+      "description": "Runs fixed, open statistical procedures in R on a dataset (CSV, Excel .xlsx or SPSS .sav): descriptives, frequencies, crosstab with chi-square/Fisher and Cramér's V, t-tests (independent with Welch, Student, Levene an..."
     },
     {
       "name": "survey_plan",
@@ -184,6 +188,10 @@
     {
       "name": "ethics_check",
       "description": "Simulated ethics and data office review (not a journal decision): ethics approval with body and reference number, informed consent, GDPR data protection for EU participants, conflict of interest with a dual-role flag ..."
+    },
+    {
+      "name": "factory_run",
+      "description": "Research Factory: runs one paper through ten stages in order, with Quartile checks at each and a human gate approved by a named person; hard quality gates before the submission pack."
     },
     {
       "name": "file_check",
@@ -299,7 +307,155 @@
     },
     {
       "name": "style_check",
-      "description": "Style findings for a manuscript: passive voice, readability, wordy phrases, clich\u00e9s, intensifiers, repeated words, very long sentences, and distance from the measured Q1 abstract profile."
+      "description": "Style findings for a manuscript: passive voice, readability, wordy phrases, clichés, intensifiers, repeated words, very long sentences, and distance from the measured Q1 abstract profile."
+    },
+    {
+      "name": "academic_revision",
+      "description": "Revises a text under the author's profile with every change checked by the integrity layer and logged; paragraph decisions KEEP, CLEAN, RECONSTRUCT, REVIEW, LOCK."
+    },
+    {
+      "name": "author_context_select",
+      "description": "Returns only the author-profile entries and effective rules that apply to a task, after precedence (instruction > journal > integrity > paper override > profile)."
+    },
+    {
+      "name": "author_profile_load",
+      "description": "Loads the author's active (or a given) profile version from the local Quartile folder, with export and history."
+    },
+    {
+      "name": "author_profile_update",
+      "description": "Creates, updates, imports, overrides per paper, rolls back, switches off or deletes the author profile; every change is a new version."
+    },
+    {
+      "name": "author_voice_review",
+      "description": "Per-paragraph notes and editorial decisions against the author's profile; suggestions only."
+    },
+    {
+      "name": "authorship_provenance",
+      "description": "Dated record of who did what to a document, with a SHA-256 per stage, to support a truthful disclosure."
+    },
+    {
+      "name": "calibrate_profile",
+      "description": "Baselines per language and genre from labelled original-author samples only, with a 20% hold-out test."
+    },
+    {
+      "name": "detector_reliability",
+      "description": "Reliability of AI-text detectors on texts of known origin: accuracy, false positives, stability and agreement. No feature attributions."
+    },
+    {
+      "name": "revision_approve",
+      "description": "The author approves or rejects proposed edits (new claims, examples, citations, substantive changes)."
+    },
+    {
+      "name": "revision_audit",
+      "description": "Shows every unit of a revision: original, revised, reason, profile version, verification and approval status."
+    },
+    {
+      "name": "revision_rollback",
+      "description": "Undoes a revision, whole or unit by unit."
+    },
+    {
+      "name": "scientific_integrity_check",
+      "description": "Blocking integrity check of a revision (numbers, citations, entities, terms, negation, hedges, claim strength) or of a translation's argument order."
+    },
+    {
+      "name": "argument_consistency",
+      "description": "Finds logical gaps and contradictions within paragraphs and across sections: expected outcomes presented as realised (for example a provider's statement that a lease could be executed by a date, later treated as meeting the deadline), approval confused with executable commitment, availability confused with usability, association confused with causation, conceptual demonstrations presented as empirical validation, definitions that change, the same quantity reported with different values, hypotheses contradicted by conclusions, inconsistent uncertainty, unsupported generalisations and assumptions presented as observations."
+    },
+    {
+      "name": "assumption_consistency_check",
+      "description": "Lists the assumptions stated in a text and flags later passages that treat an assumed or expected state as observed or realised (including approval treated as execution and availability treated as usability)."
+    },
+    {
+      "name": "author_profile_control",
+      "description": "Author controls over the whole profile."
+    },
+    {
+      "name": "author_profile_history",
+      "description": "Lists every version of the authenticated author's profile with the reason and the changes of each, and the active version."
+    },
+    {
+      "name": "author_profile_import",
+      "description": "Creates the author profile from a Markdown writing-voice profile (import_markdown, or import_path inside your allowed folders), or adds the imported entries to an existing profile as a new version."
+    },
+    {
+      "name": "author_profile_rollback",
+      "description": "Restores an earlier version of the authenticated author's profile as a new version; the history is kept."
+    },
+    {
+      "name": "author_style_classify_edits",
+      "description": "Classifies before/after pairs as formatting, reference, grammatical, lexical, conceptual_clarification, structural or substantive, with tags (agency_active_voice, serial_comma, spelling, concision, punctuation, move)."
+    },
+    {
+      "name": "author_style_compare_versions",
+      "description": "Compares an original and a revised version (two .docx files without tracked changes, or two texts) paragraph by paragraph and returns the editorial pairs with their categories, without storing anything."
+    },
+    {
+      "name": "author_style_extract_pairs",
+      "description": "Reads a Word file with Track Changes and returns the counts of revision elements, the contributors, and every before/after editorial pair with its section, table or reference flag and comments, without storing anything."
+    },
+    {
+      "name": "author_style_feedback",
+      "description": "The author's decision on a learned candidate (by key from author_style_learn_preferences)."
+    },
+    {
+      "name": "author_style_import_tracked",
+      "description": "Reads a Word file with Track Changes (insertions, deletions, moves, formatting changes, comments, contributors, tables, references) that the author identifies as reflecting his editorial preferences, and stores every before/after pair as an observation with document, checksum, section, category, provenance, language, genre, paper type, journal dependence, author confirmation, integrity result and profile version."
+    },
+    {
+      "name": "author_style_learn_preferences",
+      "description": "Aggregates the author's stored editorial observations into candidate preferences, counting evidence by independent document (repeated examples in one manuscript count once) and listing conflicting decisions."
+    },
+    {
+      "name": "author_style_rollback",
+      "description": "Withdraws one import (import_id): its observations no longer count as evidence; the record is kept and marked."
+    },
+    {
+      "name": "author_style_validate",
+      "description": "Leave-one-document-out check: for each stored document, how many of its editorial patterns also appear in the other documents."
+    },
+    {
+      "name": "claim_strength_check",
+      "description": "Grades the strength of each claim (tentative, associative, reported, certain, causal; hedges lower the grade)."
+    },
+    {
+      "name": "evidence_entailment_check",
+      "description": "Checks a claim against the evidence passages given for it: term coverage, numbers in the claim that are missing from the evidence, and whether the claim is stronger than the evidence (causal or certain wording on associative or tentative evidence)."
+    },
+    {
+      "name": "knowledge_extractor",
+      "description": "Builds the KnowledgeMap of a manuscript or passage before any substantive revision: research question, contribution, unit of analysis and population; and every claim with its class (FACT, OBSERVATION, ASSOCIATION, ASSUMPTION, HYPOTHESIS, THEORETICAL_INTERPRETATION, CAUSAL_CLAIM, LIMITATION, RECOMMENDATION, DEFINITION, PROPOSITION), exact source span, citations, numbers bound to the nearest variable, equations, mechanism, assumptions and competing explanations."
+    },
+    {
+      "name": "knowledge_graph",
+      "description": "Builds a versioned knowledge graph for one manuscript from its KnowledgeMap: nodes (research question, claims, results, references, constructs, variables, equations, hypotheses, assumptions, limitations, author decisions) and typed edges (SUPPORTS, CONTRADICTS, DEPENDS_ON, DEFINES, MEASURES, DERIVED_FROM, LIMITED_BY, CITES, TESTS, SUPERSEDES), each with provenance, source location, confidence and verification status."
+    },
+    {
+      "name": "redundancy_detector",
+      "description": "Finds paragraphs that repeat the same scientific content (contribution statements, definitions, method explanations, limitations, summaries, overlap between introduction, discussion and conclusion) by exact 8-word sequences and content-word similarity; an authorised semantic assessment can be supplied per pair."
+    },
+    {
+      "name": "revision_review",
+      "description": "Independent review (no candidate grades itself)."
+    },
+    {
+      "name": "scientific_review_panel",
+      "description": "Extends committee_review to nine simulated roles: editor-in-chief, methods, finance and statistics, business administration, production, ethics and data, writing craft, argument consistency, and redundancy and structure."
+    },
+    {
+      "name": "semantic_equivalence_check",
+      "description": "Combines the deterministic integrity checks and claim-strength comparison with an optional semantic assessment (forward and backward entailment) supplied by an authorised reviewer process or local model."
+    },
+    {
+      "name": "detector_reliability_audit",
+      "description": "Quartile Detector Reliability Benchmark."
+    },
+    {
+      "name": "validation_run",
+      "description": "Measures how well the integrity gate separates meaning-changing edits from meaning-preserving ones, on passages you supply (they are not stored)."
+    },
+    {
+      "name": "adversarial_scientific_reviewer",
+      "description": "A hostile but fair review committee of eight independent automated passes (handling editor, theoretical originality, mathematical and formal theory, economics and financial theory, econometrics and reproducibility, methodology and measurement, citation and scientific integrity, academic writing) that looks for every defensible reason to reject or substantially revise a theoretical, mathematical, empirical, methodological or systematic-review manuscript."
     }
   ],
   "prompts": [

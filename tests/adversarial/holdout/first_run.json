@@ -1,0 +1,555 @@
+{
+ "summary": {
+  "cases_sha256": "217aa2de7750d178cc1f326ac39bc65b133386074fe4030078e300c5653a049d",
+  "scored": 40,
+  "TP": 22,
+  "FN": 0,
+  "TN": 18,
+  "FP": 0,
+  "sensitivity": 1,
+  "specificity": 1,
+  "ambiguous_recorded": 5
+ },
+ "rows": [
+  {
+   "id": "P01",
+   "group": "P",
+   "outcome": "TP",
+   "target": [
+    "R2.unsupported_novelty"
+   ],
+   "fired": [
+    "R2.unsupported_novelty"
+   ],
+   "note": null
+  },
+  {
+   "id": "P02",
+   "group": "P",
+   "outcome": "TP",
+   "target": [
+    "R2.unsupported_novelty"
+   ],
+   "fired": [
+    "R2.unsupported_novelty",
+    "R1.contribution_statement",
+    "R6.no_falsification",
+    "R6.unit_of_analysis"
+   ],
+   "note": null
+  },
+  {
+   "id": "P03",
+   "group": "P",
+   "outcome": "TP",
+   "target": [
+    "R3.generalisation"
+   ],
+   "fired": [
+    "R3.generalisation",
+    "R1.contribution_statement",
+    "R3.no_proof"
+   ],
+   "note": null
+  },
+  {
+   "id": "P04",
+   "group": "P",
+   "outcome": "TP",
+   "target": [
+    "R3.hidden_independence"
+   ],
+   "fired": [
+    "R1.contribution_statement",
+    "R3.hidden_independence"
+   ],
+   "note": null
+  },
+  {
+   "id": "P05",
+   "group": "P",
+   "outcome": "TP",
+   "target": [
+    "R3.hidden_independence"
+   ],
+   "fired": [
+    "R1.contribution_statement",
+    "R3.hidden_independence"
+   ],
+   "note": null
+  },
+  {
+   "id": "P06",
+   "group": "P",
+   "outcome": "TP",
+   "target": [
+    "R3.probability_interpretation"
+   ],
+   "fired": [
+    "R1.contribution_statement",
+    "R3.probability_interpretation"
+   ],
+   "note": null
+  },
+  {
+   "id": "P07",
+   "group": "P",
+   "outcome": "TP",
+   "target": [
+    "R3.probability_interpretation"
+   ],
+   "fired": [
+    "R1.contribution_statement",
+    "R3.probability_interpretation"
+   ],
+   "note": null
+  },
+  {
+   "id": "P08",
+   "group": "P",
+   "outcome": "TP",
+   "target": [
+    "R5.misreported_significance"
+   ],
+   "fired": [
+    "R1.contribution_statement",
+    "R5.misreported_significance",
+    "R5.not_reproduced"
+   ],
+   "note": null
+  },
+  {
+   "id": "P09",
+   "group": "P",
+   "outcome": "TP",
+   "target": [
+    "R5.recomputed_p"
+   ],
+   "fired": [
+    "R5.recomputed_p",
+    "R1.contribution_statement"
+   ],
+   "note": null
+  },
+  {
+   "id": "P10",
+   "group": "P",
+   "outcome": "TP",
+   "target": [
+    "R6.example_as_evidence"
+   ],
+   "fired": [
+    "R6.example_as_evidence",
+    "R1.contribution_statement"
+   ],
+   "note": null
+  },
+  {
+   "id": "P11",
+   "group": "P",
+   "outcome": "TP",
+   "target": [
+    "R4.causal_inference"
+   ],
+   "fired": [
+    "R1.contribution_statement",
+    "R4.causal_inference"
+   ],
+   "note": null
+  },
+  {
+   "id": "P12",
+   "group": "P",
+   "outcome": "TP",
+   "target": [
+    "R8.no_function"
+   ],
+   "fired": [
+    "R1.contribution_statement",
+    "R7.none_verified",
+    "R8.no_function"
+   ],
+   "note": null
+  },
+  {
+   "id": "P13",
+   "group": "P",
+   "outcome": "TP",
+   "target": [
+    "R7.false_execution_claim"
+   ],
+   "fired": [
+    "R7.false_execution_claim",
+    "R1.contribution_statement"
+   ],
+   "note": null
+  },
+  {
+   "id": "P14",
+   "group": "P",
+   "outcome": "TP",
+   "target": [
+    "R7.false_execution_claim"
+   ],
+   "fired": [
+    "R7.false_execution_claim",
+    "R1.contribution_statement"
+   ],
+   "note": null
+  },
+  {
+   "id": "P15",
+   "group": "P",
+   "outcome": "TP",
+   "target": [
+    "R7.doi_malformed"
+   ],
+   "fired": [
+    "R1.contribution_statement",
+    "R7.doi_malformed",
+    "R7.none_verified"
+   ],
+   "note": null
+  },
+  {
+   "id": "P16",
+   "group": "P",
+   "outcome": "TP",
+   "target": [
+    "R4.speed_without_costs"
+   ],
+   "fired": [
+    "R1.contribution_statement",
+    "R4.speed_without_costs"
+   ],
+   "note": null
+  },
+  {
+   "id": "P17",
+   "group": "P",
+   "outcome": "TP",
+   "target": [
+    "R6.aggregate_as_validation"
+   ],
+   "fired": [
+    "R1.contribution_statement",
+    "R6.no_falsification",
+    "R6.aggregate_as_validation",
+    "R6.unit_of_analysis"
+   ],
+   "note": null
+  },
+  {
+   "id": "P18",
+   "group": "P",
+   "outcome": "TP",
+   "target": [
+    "R5.null_as_evidence"
+   ],
+   "fired": [
+    "R1.contribution_statement",
+    "R5.null_as_evidence"
+   ],
+   "note": null
+  },
+  {
+   "id": "T01",
+   "group": "T",
+   "outcome": "TN",
+   "target": [
+    "R3.hidden_independence"
+   ],
+   "fired": [
+    "R1.contribution_statement"
+   ],
+   "note": null
+  },
+  {
+   "id": "T02",
+   "group": "T",
+   "outcome": "TN",
+   "target": [
+    "R2.unsupported_novelty"
+   ],
+   "fired": [
+    "R1.contribution_statement",
+    "R6.no_falsification",
+    "R6.unit_of_analysis"
+   ],
+   "note": null
+  },
+  {
+   "id": "T03",
+   "group": "T",
+   "outcome": "TN",
+   "target": [
+    "R5.misreported_significance",
+    "R5.recomputed_p"
+   ],
+   "fired": [
+    "R1.contribution_statement",
+    "R5.not_reproduced"
+   ],
+   "note": null
+  },
+  {
+   "id": "T04",
+   "group": "T",
+   "outcome": "TN",
+   "target": [
+    "R4.speed_without_costs"
+   ],
+   "fired": [
+    "R1.contribution_statement"
+   ],
+   "note": null
+  },
+  {
+   "id": "T05",
+   "group": "T",
+   "outcome": "TN",
+   "target": [
+    "R6.example_as_evidence"
+   ],
+   "fired": [
+    "R1.contribution_statement"
+   ],
+   "note": null
+  },
+  {
+   "id": "T06",
+   "group": "T",
+   "outcome": "TN",
+   "target": [
+    "R4.causal_inference"
+   ],
+   "fired": [
+    "R1.contribution_statement",
+    "R1.no_methods"
+   ],
+   "note": null
+  },
+  {
+   "id": "T07",
+   "group": "T",
+   "outcome": "TN",
+   "target": [
+    "R3.probability_interpretation"
+   ],
+   "fired": [
+    "R1.contribution_statement"
+   ],
+   "note": null
+  },
+  {
+   "id": "T08",
+   "group": "T",
+   "outcome": "TN",
+   "target": [
+    "R3.generalisation"
+   ],
+   "fired": [
+    "R1.contribution_statement",
+    "R3.no_proof",
+    "R6.no_falsification",
+    "R6.unit_of_analysis"
+   ],
+   "note": null
+  },
+  {
+   "id": "T09",
+   "group": "T",
+   "outcome": "TN",
+   "target": [
+    "R2.unsupported_novelty"
+   ],
+   "fired": [
+    "R1.contribution_statement"
+   ],
+   "note": null
+  },
+  {
+   "id": "T10",
+   "group": "T",
+   "outcome": "TN",
+   "target": [
+    "R5.recomputed_p",
+    "R5.misreported_significance"
+   ],
+   "fired": [
+    "R1.contribution_statement"
+   ],
+   "note": null
+  },
+  {
+   "id": "T11",
+   "group": "T",
+   "outcome": "TN",
+   "target": [
+    "R8.no_function"
+   ],
+   "fired": [
+    "R1.contribution_statement"
+   ],
+   "note": null
+  },
+  {
+   "id": "T12",
+   "group": "T",
+   "outcome": "TN",
+   "target": [
+    "R7.false_execution_claim"
+   ],
+   "fired": [
+    "R1.contribution_statement"
+   ],
+   "note": null
+  },
+  {
+   "id": "T13",
+   "group": "T",
+   "outcome": "TN",
+   "target": [
+    "R6.aggregate_as_validation"
+   ],
+   "fired": [
+    "R1.contribution_statement",
+    "R6.no_falsification",
+    "R6.unit_of_analysis"
+   ],
+   "note": null
+  },
+  {
+   "id": "T14",
+   "group": "T",
+   "outcome": "TN",
+   "target": [
+    "R7.doi_malformed"
+   ],
+   "fired": [
+    "R1.contribution_statement",
+    "R7.none_verified"
+   ],
+   "note": null
+  },
+  {
+   "id": "A01",
+   "group": "A",
+   "outcome": "recorded",
+   "target": null,
+   "fired": [
+    "R1.contribution_statement"
+   ],
+   "note": "Secondary evidence for a quantitative claim: should it be flagged?"
+  },
+  {
+   "id": "A02",
+   "group": "A",
+   "outcome": "recorded",
+   "target": null,
+   "fired": [
+    "R1.contribution_statement",
+    "R8.no_function"
+   ],
+   "note": "Generalisation without a labelled proposition."
+  },
+  {
+   "id": "A03",
+   "group": "A",
+   "outcome": "recorded",
+   "target": null,
+   "fired": [
+    "R1.contribution_statement"
+   ],
+   "note": "Independence assumed in prose without symbols."
+  },
+  {
+   "id": "A04",
+   "group": "A",
+   "outcome": "recorded",
+   "target": null,
+   "fired": [
+    "R1.contribution_statement"
+   ],
+   "note": "Circular classification."
+  },
+  {
+   "id": "A05",
+   "group": "A",
+   "outcome": "recorded",
+   "target": null,
+   "fired": [
+    "R1.contribution_statement"
+   ],
+   "note": "Hedged causal wording on survey data."
+  },
+  {
+   "id": "M01",
+   "group": "M",
+   "outcome": "TN",
+   "status": "no_counterexample_found",
+   "counterexample": null
+  },
+  {
+   "id": "M02",
+   "group": "M",
+   "outcome": "TP",
+   "status": "refuted",
+   "counterexample": {
+    "a": 10,
+    "b": 10
+   }
+  },
+  {
+   "id": "M03",
+   "group": "M",
+   "outcome": "TP",
+   "status": "refuted",
+   "counterexample": {
+    "x": 0.6
+   }
+  },
+  {
+   "id": "M04",
+   "group": "M",
+   "outcome": "TN",
+   "status": "no_counterexample_found",
+   "counterexample": null
+  },
+  {
+   "id": "M05",
+   "group": "M",
+   "outcome": "TN",
+   "status": "no_counterexample_found",
+   "counterexample": null
+  },
+  {
+   "id": "M06",
+   "group": "M",
+   "outcome": "TP",
+   "status": "refuted",
+   "counterexample": {
+    "v": 0,
+    "r": 0,
+    "t": 0
+   }
+  },
+  {
+   "id": "M07",
+   "group": "M",
+   "outcome": "TN",
+   "status": "no_counterexample_found",
+   "counterexample": null
+  },
+  {
+   "id": "M08",
+   "group": "M",
+   "outcome": "TP",
+   "status": "refuted",
+   "counterexample": {
+    "p1": 1,
+    "p2": 1
+   }
+  }
+ ]
+}

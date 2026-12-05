@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/emsleader/quartile/schemas/adversarial_issue.schema.json",
+  "title": "Adversarial reviewer issue",
+  "type": "object",
+  "required": ["issue_id", "reviewer", "reviewer_name", "check", "severity", "passage", "objection", "evidence", "correction", "consequence", "verification", "status", "criterion"],
+  "properties": {
+    "issue_id": { "type": "string", "pattern": "^ASR-R[1-8]-\\d{3}$" },
+    "reviewer": { "enum": ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"] },
+    "reviewer_name": { "type": "string" },
+    "check": { "type": "string", "pattern": "^R[1-8]\\.[a-z_]+$" },
+    "severity": { "enum": ["critical", "major", "moderate", "minor"] },
+    "section": { "type": ["string", "null"] },
+    "paragraph": { "type": ["integer", "null"] },
+    "passage": { "type": "string" },
+    "objection": { "type": "string", "minLength": 10 },
+    "evidence": { "type": "string" },
+    "correction": { "type": "string" },
+    "consequence": { "type": "string" },
+    "verification": { "type": "object", "required": ["check"], "properties": { "check": { "type": "string" }, "params": { "type": "object" } } },
+    "status": { "enum": ["open", "resolved", "acknowledged", "not_resolved", "reworded_not_resolved", "not_retested"] },
+    "criterion": { "enum": ["originality", "coherence", "validity", "measurement", "literature", "empirical", "writing"] },
+    "stress_test": { "type": "string" },
+    "fingerprint": { "type": "string" }
+  }
+}

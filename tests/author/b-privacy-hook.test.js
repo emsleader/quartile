@@ -1,0 +1,21 @@
+// PRV-03: the pre-commit privacy scan blocks private identifiers and real e-mail/ORCID in fixtures; credits allowed.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync, spawnSync } from "node:child_process";
+const repo = fs.mkdtempSync(path.join(os.tmpdir(), "qa-hook-")), qh = fs.mkdtempSync(path.join(os.tmpdir(), "qa-hookhome-"));
+const g = (...a) => execFileSync("git", a, { cwd: repo, encoding: "utf8" });
+g("init", "-q"); g("config", "user.email", "t@example.org"); g("config", "user.name", "T");
+fs.mkdirSync(path.join(repo, "scripts")); fs.copyFileSync(new URL("../../scripts/privacy-scan.js", import.meta.url), path.join(repo, "scripts/privacy-scan.js"));
+fs.writeFileSync(path.join(repo, ".privacy-allow"), "LICENSE\n");
+fs.writeFileSync(path.join(qh, "privacy-identifiers.txt"), "Northwind Fitness Kft\n");
+const scan = () => spawnSync(process.execPath, ["scripts/privacy-scan.js"], { cwd: repo, env: { ...process.env, QUARTILE_HOME: qh }, encoding: "utf8" });
+const stage = (f, t) => { fs.mkdirSync(path.dirname(path.join(repo, f)), { recursive: true }); fs.writeFileSync(path.join(repo, f), t); g("add", f); };
+stage("LICENSE", "Copyright Northwind Fitness Kft\n"); assert.equal(scan().status, 0, "credits allowed in LICENSE");
+stage("notes.md", "Our partner Northwind Fitness Kft said ...\n"); assert.equal(scan().status, 1, "identifier outside the allow-list blocked");
+g("rm", "-q", "--cached", "notes.md");
+stage("tests/x.txt", "contact real.person" + "@" + "company.hu\n"); assert.equal(scan().status, 1, "real e-mail in a fixture blocked");
+g("rm", "-q", "--cached", "tests/x.txt");
+stage("tests/y.txt", "contact test.author@example.org, ORCID 0000-0002-1825-0097\n"); assert.equal(scan().status, 0, "example identifiers allowed");
+console.log("privacy hook: ok");

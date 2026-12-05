@@ -114,12 +114,36 @@ Difficulty = 0.45 × SJR percentile + 0.20 × H-index percentile + 0.20 × citat
 | Committee | `committee_review`, `contribution_test`, `reporting_checklist`, `grim_check`, `hypothesis_map`, `ethics_check`, `style_check`, `response_tracker`, `rulebook_status`, `rule_feedback` |
 | Proofreading (0.20.0) | `proofread_submission`: plan (issues per paragraph, your voice profile, hard constraints) and apply (keeps a revision only if numbers, citations, locked terms and claims are unchanged and no wording is copied; then claims, references, numbers, file properties, readiness). Disclosure statements and file properties are never changed |
 | Reference sets (0.20.0) | `reference_set`: list, show or load curated sets into your library. `alavi-core-2026`: 100 DOI-verified Q1 articles on financial flexibility, investment reversibility, SME finance and firm survival, curated by Seyed Mehdi Alavi (the papers are their authors' work); also as BibTeX in `data/reference-sets/` |
+| Research Factory (0.21.0) | `factory_run`: one paper from brief to submission pack in ten stages, each with its checks and a human gate approved by a named person; hard gates before submission (numbers traced to output, references verified, low pattern score, ledger locked, no file_check FAIL). One status file per paper |
+| House style (0.22.0) | `house_style`: opt-in style profile checks. `alavi-editor`: the editor's style from SLR1 (no stock connectives, serial comma, no spaced dashes, British spelling, APA '&'/'and', numbers in words, no prove/demonstrate), with sentence-length and semicolon measures |
+| Author identity (0.23.0) | Profile: `author_profile_*`, `author_context_select`, `calibrate_profile`; learning from tracked changes: `author_style_*`; knowledge and reasoning: `knowledge_extractor`, `argument_consistency`, `redundancy_detector`, `knowledge_graph`, `semantic_equivalence_check`, `evidence_entailment_check`, `claim_strength_check`, `assumption_consistency_check`; revision: `academic_revision`, `revision_review`, `revision_approve`, `revision_rollback`, `revision_audit`, `authorship_provenance`, `scientific_integrity_check`; review and validation: `scientific_review_panel`, `validation_run`; detector research: `detector_reliability_audit`. See [Author identity](#author-identity) |
 | File check (0.19.0) | `file_check`: reads a .docx and reports edit time, stale word count, same or impossible dates, default author fields, generator defaults, blinding leaks, hidden content and identical files. Read only: it never changes the file |
 | Paper cards (0.18.0) | `paper_card`, `library_card_search`, `library_cards_export`: extractive summaries of published papers (question, data, methods, findings with evidence labels, limitations), kept in the local library |
 | Quartile Library (local reference library) | `library_add`, `library_import`, `library_export`, `library_search`, `library_verify`, `library_match_manuscript`, `library_bibliography`, `library_dedupe`, `library_screening` |
 | Quartile Record (paper history and learning) | `record_paper`, `record_event`, `record_letter`, `record_requests`, `record_lessons`, `record_timeline`, `record_stats` |
 
 Rules live in `rulebook/*.yaml`; each has a source and positive and negative tests. Statistics functions are validated against R (`tests/validation/`). The Library and the Record are stored on your machine in `~/.quartile` (set `QUARTILE_HOME` to change it). The dual-role check reads your own `~/.quartile/author.yaml` (example: `tests/fixtures/author.example.yaml`). Phase reports with open questions: `docs/reports/`.
+
+
+## Author identity
+
+Quartile can keep one author's approved writing profile on his own computer and apply it to every writing or editing request, so stable preferences are never typed again. The profile guides the assistant; Quartile checks and logs every change.
+
+**What it does.** `author_profile_update` and `author_profile_import` create the profile (from a Markdown profile, or business details from `author.yaml`) and save every change as a new version. `author_context_select` returns only the entries that matter for a task. `author_style_*` learn from the author's tracked changes, one document at a time; a preference is only proposed after three documents agree, and only the author approves it.
+
+**Revision workflow.** `academic_revision` plans first: each passage gets a checksum and a decision (KEEP, CLEAN, RECONSTRUCT, REVIEW, LOCK; disclosure statements are always locked). Candidate text comes from you or your assistant, never from Quartile. Every candidate runs the integrity gate (numbers bound to their variables, operators, units, dates, equations, denominators, names, citations attached to the same claim, protected terms, evidence classes, hypotheses, negation, claim strength and scope, causal wording, limitations, plural voice, argument order, approved KnowledgeMap items, private details). A failure keeps the original. Reconstructions are reviewed by someone other than their producer (`revision_review`); you approve with `revision_approve`, which is bound to the exact candidate. Export writes new files and never touches the original; `revision_audit`, `revision_rollback` and `authorship_provenance` show and undo every step. Modes: diagnostic, copyedit, assisted, autonomous (routine checked changes only), full_manuscript.
+
+**Review and validation.** `scientific_review_panel` runs nine simulated roles independently, then groups their findings without voting: one blocker is enough. `validation_run` measures the gate on your own passages (not stored) against four conditions with clustered intervals and McNemar tests.
+
+**Precedence.** Current explicit instruction > journal rules > scientific integrity rules > paper-specific overrides > permanent profile defaults. Paper-specific overrides never change the permanent profile.
+
+**Calibration.** Give `calibrate_profile` samples labelled `original_author`, `co_authored`, `translated`, `edited` or `generated`. Only `original_author` samples define the baseline, per language and genre; 20% are held out to test it. Text that was generated or edited never counts as an original sample, even if the author approved it. Until there is a calibrated baseline, the profile's style statements are guidance, not measured statistics.
+
+**Privacy.** Everything is stored in your local Quartile folder (`$QUARTILE_HOME/author/`); the hosted server refuses these tools. Biography and personal traits are private entries: they are never returned for manuscript work, and an edit that brings them into a manuscript is rejected. Quartile refuses inferred entries about health, religion, politics or similar characteristics. You can view (`author_profile_load`, `include_private`), export, switch off and delete the profile at any time. Nothing is sent to an external service unless you turn that on for a specific tool.
+
+**Detectors.** Detector code is isolated in `core/detector/`. `detector_reliability_audit` measures detectors on texts of known origin and can read a detector's PDF report, align it with the manuscript and compare two versions; it never explains a detector and never changes text. Detector and AI-style scores never generate, select, accept, reject or stop a revision, and they no longer affect `readiness` or `factory_run` (tested). A detector score is never proof of authorship.
+
+**Limits.** The integrity gate checks textual invariants and cannot prove that meaning is unchanged; unresolved cases go to the author. The validation so far is on synthetic passages only. See `docs/author_identity/` (architecture, `author.yaml` guide, calibration method, versions, limitations) and `docs/validation/author-module.md`.
 
 ## Limits
 
@@ -139,7 +163,7 @@ Covers the p-value functions against known values, each statistics check, the gu
 The statistics recomputation follows the logic of statcheck (Nuijten et al., 2016, *Behavior Research Methods*; Epskamp & Nuijten, R package statcheck). The writing rules come from a profile of 80 Q1 abstracts in finance, small business, service and management research and from papers by faculty of 20 DBA-awarding schools.
 
 ## Citation
-Alavi, S. M. (2026). *Quartile: a meaning-preserving Q1 academic writing engine with a simulated review committee and statistics checks* (Version 0.20.0) [Computer software]. EMS Leader. Zenodo. https://doi.org/10.5281/zenodo.24443341
+Alavi, S. M. (2026). *Quartile: a meaning-preserving Q1 academic writing engine with a simulated review committee and statistics checks* (Version 0.23.0) [Computer software]. EMS Leader. Zenodo. https://doi.org/10.5281/zenodo.24443341
 
 See also `CITATION.cff`. Each GitHub release is archived on Zenodo.
 

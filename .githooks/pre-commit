@@ -1,0 +1,3 @@
+#!/bin/sh
+# Privacy scan (PRV-03). Enable once per clone:  git config core.hooksPath .githooks
+exec node scripts/privacy-scan.js
