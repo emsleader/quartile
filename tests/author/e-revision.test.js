@@ -15,6 +15,7 @@ const GT = (await import("../../core/author/gate.js")).default;
 const V = (await import("../../core/author/revise.js")).default;
 const tool = async n => (await import(`../../tools/${n}.js`)).default;
 const sha = t => crypto.createHash("sha256").update(t).digest("hex");
+const { authorApproves, withApproval } = await import("../helpers/approve.js");
 const rev = await tool("academic_revision"), apv = await tool("revision_approve"), rvw = await tool("revision_review"), rbk = await tool("revision_rollback"), aud = await tool("revision_audit"), prov = await tool("authorship_provenance");
 
 // ---- Gate rule table (T2–T8, INT-01…16) ----
@@ -89,11 +90,12 @@ assert.equal((await rvw.handler({ action: "record", revision_id: pl.revision_id,
 const rr = await rvw.handler({ action: "record", revision_id: pl.revision_id, unit_id: ru.unit_id, review: { reviewer: "Dr Human Editor", reviewer_kind: "human_editor", answers: { meaning_preserved: true, claim_strength_changed: false, assumption_as_fact: false, anything_lost: false, clearer: true } } });
 assert.equal(rr.status, "awaiting_author", "assisted: reviewed, then the author decides");
 // T16: approval bound to the candidate checksum; stale approvals refused
-assert.equal((await apv.handler({ revision_id: pl.revision_id, unit_id: ru.unit_id, candidate_sha256: "f".repeat(64), approver: "Synthetic Author" })).code, "E_STALE_CHECKSUM");
-const ok = await apv.handler({ revision_id: pl.revision_id, unit_id: ru.unit_id, candidate_sha256: sha(recon), approver: "Synthetic Author" });
+assert.equal((await apv.handler({ revision_id: pl.revision_id, unit_id: ru.unit_id, candidate_sha256: sha(recon), approver: "Synthetic Author" })).needs_approval, true, "a name is not approval");
+assert.equal((await withApproval(apv, { revision_id: pl.revision_id, unit_id: ru.unit_id, candidate_sha256: "f".repeat(64) })).code, "E_STALE_CHECKSUM");
+const ok = await withApproval(apv, { revision_id: pl.revision_id, unit_id: ru.unit_id, candidate_sha256: sha(recon) });
 assert.equal(ok.status, "accepted"); assert.match(ok.record, /^USER DECISION — \d{4}-\d{2}-\d{2} — Synthetic Author: approve/);
 // the copyedit unit made on the original passage is now fine to approve; a second candidate on an already-changed passage is stale
-const ce = pl.pending[0]; const ceApprove = await apv.handler({ revision_id: pl.revision_id, unit_id: ce.unit_id, candidate_sha256: ce.candidate_sha256, approver: "Synthetic Author" }); assert.equal(ceApprove.status, "accepted");
+const ce = pl.pending[0]; const ceApprove = await withApproval(apv, { revision_id: pl.revision_id, unit_id: ce.unit_id, candidate_sha256: ce.candidate_sha256 }); assert.equal(ceApprove.status, "accepted");
 assert.match(V.current(pl.revision_id), /we analysed the records to test the model/);
 // reviewer objection returns the passage to REVIEW (IER-04)
 const pl2 = await rev.handler({ path: msPath, mode: "assisted", coauthored: true });
@@ -144,15 +146,15 @@ z.file("word/document.xml", `<?xml version="1.0"?><w:document ${W}><w:body>${par
 const dxPath = path.join(work, "synthetic.docx"); fs.writeFileSync(dxPath, await z.generateAsync({ type: "nodebuffer" })); const dxSha = sha(fs.readFileSync(dxPath));
 const pd = await rev.handler({ path: dxPath, mode: "autonomous", coauthored: true });
 assert.equal(pd.source.kind, "docx");
-const out = path.join(work, "out"); const ex = await rev.handler({ action: "export", revision_id: pd.revision_id, out_dir: out });
+const out = path.join(work, "out"); assert.equal((await rev.handler({ action: "export", revision_id: pd.revision_id, out_dir: out })).needs_approval, true, "export needs the author"); const ex = await withApproval(rev, { action: "export", revision_id: pd.revision_id, out_dir: out });
 assert.match(ex.file, /synthetic\.quartile-clean\.docx$/); assert.equal(ex.applied, 1);
 const oz = await JSZip.loadAsync(fs.readFileSync(ex.file)), doc = await oz.file("word/document.xml").async("string");
 assert.match(doc, /we analysed the records to test the model/); assert.match(doc, /<w:rFonts w:ascii="Times New Roman"\/><w:sz w:val="24"\/>/, "run formatting kept");
 assert.match(doc, /<w:tbl>[\s\S]*Table cell value 0\.31[\s\S]*<\/w:tbl>/, "table kept");
 assert.equal(await oz.file("docProps/core.xml").async("string"), await z.file("docProps/core.xml").async("string"), "T39: properties untouched");
-const tx = await rev.handler({ action: "export", revision_id: pd.revision_id, out_dir: out, tracked: true }); const tdoc = await (await JSZip.loadAsync(fs.readFileSync(tx.file))).file("word/document.xml").async("string");
+const tx = await withApproval(rev, { action: "export", revision_id: pd.revision_id, out_dir: out, tracked: true }); const tdoc = await (await JSZip.loadAsync(fs.readFileSync(tx.file))).file("word/document.xml").async("string");
 assert.match(tdoc, /<w:del w:id="\d+" w:author="Quartile copyedit rules"/); assert.match(tdoc, /<w:ins /);
-assert.equal((await rev.handler({ action: "export", revision_id: pd.revision_id, out_dir: out })).code, "E_EXISTS", "never overwrites");
+assert.equal((await withApproval(rev, { action: "export", revision_id: pd.revision_id, out_dir: out })).code, "E_EXISTS", "never overwrites");
 assert.equal(sha(fs.readFileSync(dxPath)), dxSha, "T24: original .docx unchanged");
 
 // ACT-11: without a profile Quartile reports and stores nothing

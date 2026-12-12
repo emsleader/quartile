@@ -17,3 +17,5 @@ export function writeOut(path, content, overwrite = false) {
 }
 export const brief = it => ({ id: it.id, title: it.csl.title, year: it.year, type: it.type, doi: it.doi, venue: it.venue, quartile: it.quartile, quartile_year: it.quartile_year, tags: it.tags, collections: it.collections });
 export const WRITE = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
+/** Library with the screening-workspace tables (LIB-11). */
+export const wsLib = async () => { const L = await openLibrary(); const { ensureWorkspace } = await import("../core/library/workspace.js"); return ensureWorkspace(L); };

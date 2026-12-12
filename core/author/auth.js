@@ -84,4 +84,12 @@ export function allowedFile(p) {
   if (!fs.statSync(real).isFile()) throw new QError("E_PATH", "Not a file.");
   return real;
 }
-export default { QError, withIdentity, identityFromHeader, tokenMap, current, bindLocal, resolve, contain, allowedFile, readSettings, writeSettings };
+/** An output folder inside the allowed folders (it may not exist yet). */
+export function allowedDir(p) {
+  let probe = path.resolve(p); while (!fs.existsSync(probe)) probe = path.dirname(probe);
+  const real = path.join(fs.realpathSync(probe), path.relative(probe, path.resolve(p)));
+  const dirs = (process.env.QUARTILE_IMPORT_DIRS || os.homedir() + path.delimiter + os.tmpdir()).split(path.delimiter).filter(Boolean).map(d => { try { return fs.realpathSync(d); } catch { return path.resolve(d); } });
+  if (!dirs.some(d => real === d || real.startsWith(d + path.sep))) throw new QError("E_PATH", "Files can be written only inside your allowed folders (QUARTILE_IMPORT_DIRS).");
+  return real;
+}
+export default { QError, withIdentity, identityFromHeader, tokenMap, current, bindLocal, resolve, contain, allowedFile, allowedDir, readSettings, writeSettings };

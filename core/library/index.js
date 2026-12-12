@@ -9,3 +9,4 @@ export { matchManuscript, extractCitations, parseReferences } from "./match.js";
 export { formatReference, bibliography } from "./apa7.js";
 export { recordDecision, deleteDecision, prismaCounts, exportCsv } from "./screening.js";
 export { fetchDoi, quartileFor, crossrefStatus } from "./remote.js";
+export * as workspace from "./workspace.js";

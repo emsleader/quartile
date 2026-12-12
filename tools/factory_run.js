@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { needApproval } from "../core/governance/gatekeep.js";
 import F from "../core/factory/index.js";
 import { parseFile } from "../core/text/parse.js";
 import AI from "../core/aistyle.js";
@@ -30,7 +31,7 @@ export default {
     files: files.optional(),
     live: z.boolean().optional(), anonymised: z.boolean().optional(),
     stage: z.number().int().min(0).max(9).optional(),
-    approver: z.string().max(200).optional(), decision: z.enum(["go", "reframe", "stop"]).optional(), second_reviewer: z.string().max(200).optional(),
+    approval_request_id: z.string().max(40).optional().describe("Author-approved request for this stage decision (first call creates it)"), decision: z.enum(["go", "reframe", "stop"]).optional(), second_reviewer: z.string().max(200).optional(),
     note: z.string().max(2000).optional(),
   },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
@@ -41,7 +42,7 @@ export default {
       if (action === "list") return { papers: F.list() };
       if (action === "start") return F.status(F.start({ paper_id, brief: a.brief, author: a.author }));
       if (action === "status") return F.status(paper_id);
-      if (action === "approve") return F.approve(paper_id, a);
+      if (action === "approve") { F.precheck(paper_id, a); const fp = { paper_id, stage: a.stage, decision: a.decision || null, second_reviewer: a.second_reviewer || null, note: a.note || null }; const g = needApproval("factory_stage", fp, `Stage ${a.stage} of ${paper_id}: ${a.decision || "approve"}${a.second_reviewer ? ", second reviewer " + a.second_reviewer : ""}`, a.approval_request_id); if (g.needs_approval) return g; return { ...F.approve(paper_id, { ...a, approver: g.approval.by }), approval: g.approval }; }
       if (action === "reopen") return F.reopen(paper_id, { stage: a.stage, reason: a.note });
       return await F.run(paper_id, {
         files: a.files || {}, live: !!a.live, anonymised: !!a.anonymised,

@@ -1,5 +1,6 @@
 // record_lessons (specification 21.6): list lessons; the owner approves, edits, rejects or retires them.
 import { z } from "zod";
+import { needApproval } from "../core/governance/gatekeep.js";
 import { listLessons, decideLesson, proposeRepeated, LESSON_STATUSES, lessonsFile } from "../core/record/index.js";
 
 export default {
@@ -14,7 +15,7 @@ export default {
     rule_yaml: z.string().max(20000).optional(),
     scope: z.string().max(120).optional().describe("all | journal:<issn> | design:<design>"),
     note: z.string().max(2000).optional(),
-    owner_confirm: z.boolean().optional(),
+    approval_request_id: z.string().max(40).optional().describe("Owner-approved request for this decision (first call creates it)"),
   },
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   async handler(a) {
@@ -22,6 +23,8 @@ export default {
     if (action === "list") return { lessons: await listLessons({ status: a.status, paper_id: a.paper_id }), file: lessonsFile() };
     if (action === "propose_repeated") return { proposed: await proposeRepeated() };
     if (!a.lesson_id) throw new Error("lesson_id is required");
-    return { lesson: await decideLesson(a.lesson_id, action, a), file: lessonsFile() };
+    if (["reject", "retire"].includes(action)) return { lesson: await decideLesson(a.lesson_id, action, { ...a, owner_confirm: true }), file: lessonsFile() };
+    const lp = { lesson_id: a.lesson_id, action, scope: a.scope || null, rule_yaml: a.rule_yaml || null, note: a.note || null }; const g = needApproval("lesson_decision", lp, `${action} lesson ${a.lesson_id}${a.scope ? " (scope " + a.scope + ")" : ""}`, a.approval_request_id); if (g.needs_approval) return g;
+    return { lesson: await decideLesson(a.lesson_id, action, { ...a, owner_confirm: true }), file: lessonsFile(), approval: g.approval };
   },
 };

@@ -69,8 +69,9 @@ assert.ok(S.load().entries.every(e => typeof e.confidence === "number" && e.conf
 r = await up.handler({ reason: "fixed term", changes: { add: [{ field: "protected_terms", value: "usable activation", verification_status: "confirmed" }] } });
 assert.equal(r.profile_version, 2); const ua = () => S.load().entries.find(e => e.value === "usable activation");
 assert.equal(ua().verification_status, "provisional");
-assert.equal((await up.handler({ reason: "approve", changes: { approve: [ua().entry_id] } })).code, "E_APPROVAL_REQUIRED");
-await up.handler({ reason: "author confirms", confirmed_by_author: true, changes: { approve: [ua().entry_id] } });
+const { authorApproves, withApproval } = await import("../helpers/approve.js");
+{ const q = await up.handler({ reason: "approve", confirmed_by_author: true, changes: { approve: [ua().entry_id] } }); assert.equal(q.needs_approval, true, "a confirmation flag is not approval"); assert.equal(q.changed, false);
+  await up.handler({ reason: "author confirms", changes: { approve: [ua().entry_id] }, approval_request_id: authorApproves(q) }); }
 assert.equal(ua().verification_status, "confirmed");
 assert.match((await up.handler({ changes: { add: [{ field: "editorial_rules", value: "x" }] } })).error, /reason/);
 // never infer sensitive characteristics
