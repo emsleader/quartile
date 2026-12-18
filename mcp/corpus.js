@@ -19,7 +19,7 @@ const say = m => { if (!m.startsWith("skip ")) console.error("[corpus]",m); job.
 import { atomic, read, isolate } from "./checkpoints.js";
 function folder() {
   let dir = process.env.QUARTILE_CORPUS_DIR || process.env.QUARTILE_CORPUS;
-  if (!dir || dir.startsWith("$"+"{")) dir = process.env.RENDER ? "/var/lib/quartile/corpus" : null;
+  if (!dir || dir.startsWith("$"+"{")) dir = null;
   if (!dir) return null;
   const f = path.resolve(dir);
   for (const d of ["pdf","text","measures"]) fs.mkdirSync(path.join(f,d),{recursive:true});
@@ -133,7 +133,7 @@ async function download(url, file) {
   } catch (e) { return "error " + (e.name || ""); }
 }
 async function build({ target = 500, fields = Object.keys(FIELDS), perJournal = 6, fromYear = 2019, newest = false, licenses = LICENSES } = {}) {
-  const f = folder(); if (!f) throw new Error("No corpus folder is set (QUARTILE_CORPUS).");
+  const f = folder(); if (!f) throw new Error(status().note);
   if (job.running) return status();
   Object.assign(job, { running: true, phase: "downloading", done: 0, total: target, log: [], startedAt: new Date().toISOString(), error: null });
   // a free hosted instance sleeps after 15 idle minutes; ping our own public URL while the job runs
@@ -141,7 +141,7 @@ async function build({ target = 500, fields = Object.keys(FIELDS), perJournal = 
   (async () => {
     try {
       L.loadBank(); const bank = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "bank.json"), "utf8"));
-      const idx = readIndex(f), have = new Set(idx.papers.map(p => p.doi)); const per = Math.ceil(target / fields.length);
+      const idx = readIndex(f); idx.downloadErrors = []; const have = new Set(idx.papers.map(p => p.doi)); const per = Math.ceil(target / fields.length);
       for (const field of fields) {
         fs.mkdirSync(path.join(f, "pdf", field), { recursive: true });
         let got = idx.papers.filter(p => p.field === field && p.file).length;
@@ -157,7 +157,12 @@ async function build({ target = 500, fields = Object.keys(FIELDS), perJournal = 
             const doi = (w.doi || "").replace("https://doi.org/", ""), loc = w.best_oa_location || {}, lic = loc.license || "";
             if (!doi || have.has(doi) || !loc.pdf_url || !licenses.includes(lic)) continue;
             const file = path.join(f, "pdf", field, safe(doi) + ".pdf"), st = await download(loc.pdf_url, file);
-            if (st !== "ok") { say(`skip ${doi}: ${st}`); continue; }
+            if (st !== "ok") {
+              const issue = { file:path.relative(f,file),reason:st };
+              (idx.downloadErrors ||= []).push(issue);
+              console.error("[corpus] download",issue.file,issue.reason);
+              say(`skip ${doi}: ${st}`); continue;
+            }
             idx.papers.push({ doi, title: w.title, year: w.publication_year, journal: j.t, field, license: lic, source: loc.pdf_url, file: path.relative(f, file) });
             have.add(doi); got++; took++; job.done++; writeIndex(f, idx);
             await sleep(300);
@@ -166,6 +171,7 @@ async function build({ target = 500, fields = Object.keys(FIELDS), perJournal = 
         }
         say(`${field}: ${got} papers`);
       }
+      writeIndex(f,idx);
       await analyse();
     } catch (e) { job.error = e.message; say("error: " + e.message); }
     job.running = false; job.phase = job.error ? "failed" : "done"; clearInterval(keep); report();
@@ -175,6 +181,7 @@ async function build({ target = 500, fields = Object.keys(FIELDS), perJournal = 
 // Measure every paper in the folder (downloaded or added by the user) and write corpus-profile.json
 // Starts the analysis in the background and returns at once (hosted clients time out on long calls).
 function analyseInBackground() {
+  if (!folder()) return status();
   if (job.running) return status();
   Object.assign(job, { running: true, phase: "analysing", done: 0, total: 0, startedAt: new Date().toISOString(), error: null });
   const keep = process.env.RENDER_EXTERNAL_URL ? setInterval(() => { if (!job.running) return clearInterval(keep); fetch(process.env.RENDER_EXTERNAL_URL + "/").catch(() => {}); }, 4 * 60 * 1000) : null;
@@ -245,7 +252,7 @@ async function analyse() {
   return profile;
 }
 function status() {
-  const f = folder(); if (!f) return { available: false, note: "No corpus folder is set. Set QUARTILE_CORPUS (local install) or run on a hosted server.", published: !!loadCorpusProfile() };
+  const f = folder(); if (!f) return { available: false, note: "Corpus storage unavailable. Attach persistent storage and set QUARTILE_CORPUS_DIR.", published: !!loadCorpusProfile() };
   const idx = readIndex(f), byField = {}; idx.papers.forEach(p => byField[p.field] = (byField[p.field] || 0) + 1);
   let prof = null; try { prof = JSON.parse(fs.readFileSync(path.join(f, "corpus-profile.json"), "utf8")); } catch (e) {}
   let measured = 0, maxExtractionKiB = 0;
@@ -260,18 +267,19 @@ function status() {
   }
   const disk = fs.statfsSync(f);
   return { available:true, folder:f, freeBytes:disk.bavail*disk.bsize, papers:idx.papers.length, byField,
-    measured, maxExtractionKiB, errors, excluded, profilePapers:prof?.n || 0, profileBuilt:prof?.built || null,
+    measured, maxExtractionKiB, errors, downloadErrors:idx.downloadErrors || [], excluded, profilePapers:prof?.n || 0, profileBuilt:prof?.built || null,
     job:{ ...job, log:undefined, recent:job.log.slice(-12) } };
 }
 
 function report() {
   const s = status();
-  console.error("[corpus] status",JSON.stringify({...s, errors:s.errors.length, excluded:s.excluded.length, job:s.job.phase}));
+  console.error("[corpus] status",JSON.stringify({...s, downloadErrors:s.downloadErrors.length, errors:s.errors.length, excluded:s.excluded.length, job:s.job.phase}));
 }
 function resume() {
   try {
     const f = folder();
-    if (!f || job.running) return;
+    if (!f) { console.error("[corpus]",status().note); return; }
+    if (job.running) return;
     report();
     if (fs.existsSync(path.join(f,"analysis.pending"))) return analyseInBackground();
     const seed = path.join(f,"initial-build.json");
@@ -299,7 +307,11 @@ async function benchmark({ n = 10, minYear = 2025 } = {}) {
 function exportProfile() {
   const f = folder(), prof = loadCorpusProfile(); if (!prof) return { error: "No corpus profile yet. Run corpus_build or corpus_analyse first." };
   const idx = f ? readIndex(f) : { papers: [] };
-  const sources = idx.papers.filter(p => p.doi).map(p => ({ doi: p.doi, title: p.title, journal: p.journal, year: p.year, field: p.field, license: p.license, words: p.words, measured: !p.note }));
+  const sources = idx.papers.filter(p => p.doi).map(p => {
+    const result = read(path.join(f,"measures",p.file+".json"),null);
+    return { doi:p.doi, title:p.title, journal:p.journal, year:p.year, field:p.field,
+      license:p.license, words:result?.m?.totalWords, measured:!!result?.m };
+  });
   return { profile: { ...prof, note: "Measurements of open-access, Creative-Commons-licensed Q1 articles, section by section. No text is stored; see corpus-sources.json for the papers." }, sources };
 }
 const LAB = { share: "share of the paper", paragraphWords: "words per paragraph", citationsPer1k: "citations per 1,000 words", meanSentence: "mean sentence length", weShare: "'we' sentences", passiveShare: "passive sentences", hedgesPer100: "hedges per 100 words", causalPer100: "causal verbs per 100 words", stockPer1k: "stock words per 1,000", longSentenceShare: "sentences over 35 words", words: "words", paragraphs: "paragraphs" };
