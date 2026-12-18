@@ -14,13 +14,20 @@ const ROLES = ["abstract", "introduction", "literature", "methods", "results", "
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const safe = s => String(s).replace(/^https?:\/\/doi\.org\//, "").replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 120);
 const job = { running: false, phase: "idle", done: 0, total: 0, log: [], startedAt: null, error: null };
-const say = m => { job.log.push(new Date().toISOString().slice(11, 19) + " " + m); if (job.log.length > 60) job.log.shift(); };
+const say = m => { if (!m.startsWith("skip ")) console.error("[corpus]",m); job.log.push(new Date().toISOString().slice(11, 19) + " " + m); if (job.log.length > 60) job.log.shift(); };
 
-// Corpus folder: QUARTILE_CORPUS, or on a hosted server (Render) a temporary folder whose texts are never served.
-function folder() { let f = process.env.QUARTILE_CORPUS; if (!f || f.startsWith("${")) f = process.env.RENDER ? "/tmp/quartile-corpus" : null; if (!f) return null; fs.mkdirSync(f, { recursive: true }); return f; }
+import { atomic, read, isolate } from "./checkpoints.js";
+function folder() {
+  let dir = process.env.QUARTILE_CORPUS_DIR || process.env.QUARTILE_CORPUS;
+  if (!dir || dir.startsWith("$"+"{")) dir = process.env.RENDER ? "/var/lib/quartile/corpus" : null;
+  if (!dir) return null;
+  const f = path.resolve(dir);
+  for (const d of ["pdf","text","measures"]) fs.mkdirSync(path.join(f,d),{recursive:true});
+  return f;
+}
 const indexPath = f => path.join(f, "corpus-index.json");
-function readIndex(f) { try { return JSON.parse(fs.readFileSync(indexPath(f), "utf8")); } catch (e) { return { papers: [] }; } }
-function writeIndex(f, idx) { fs.writeFileSync(indexPath(f), JSON.stringify(idx, null, 1)); }
+function readIndex(f) { return read(indexPath(f),{papers:[]}); }
+function writeIndex(f, idx) { atomic(indexPath(f),JSON.stringify(idx)); }
 
 // ---------- text extraction ----------
 let pdfjs = null;
@@ -58,11 +65,13 @@ async function docxToText(file) {
   return r.value.replace(/^(#{1,6})\s*\*\*(.*?)\*\*\s*$/gm, "$1 $2").replace(/\\([.#()\-_*\[\]])/g, "$1");
 }
 async function fileText(file) {
-  const cache = file + ".quartile.txt";
+  const root = folder();
+  const cache = root && path.resolve(file).startsWith(root + path.sep)
+    ? path.join(root,"text",path.relative(root,file) + ".txt") : file + ".quartile.txt";
   if (fs.existsSync(cache) && fs.statSync(cache).mtimeMs >= fs.statSync(file).mtimeMs) return fs.readFileSync(cache, "utf8");
   const ext = path.extname(file).toLowerCase();
   const t = ext === ".pdf" ? await pdfToText(file) : ext === ".docx" ? await docxToText(file) : fs.readFileSync(file, "utf8");
-  fs.writeFileSync(cache, t); return t;
+  atomic(cache, t); return t;
 }
 
 // ---------- measurement of one paper ----------
@@ -110,11 +119,17 @@ async function getJSON(url) { for (let i = 0; i < 4; i++) { try { const r = awai
   if ([401, 403, 409, 429].includes(r.status)) { OA_FAIL++; say(`OpenAlex refused the request (HTTP ${r.status})` + (process.env.OPENALEX_API_KEY ? ": daily budget used up or key invalid" : ": set a free OPENALEX_API_KEY (required since February 2026)")); if (OA_FAIL >= 3) throw new Error("OpenAlex is refusing requests" + (process.env.OPENALEX_API_KEY ? " (daily budget used up?)" : "; set OPENALEX_API_KEY, a free key from openalex.org/settings/api")); return null; } } catch (e) { if (/OpenAlex is refusing/.test(e.message)) throw e; } await sleep(1500 * (i + 1)); } return null; }
 async function download(url, file) {
   try {
-    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 60000);
-    const r = await fetch(url, { redirect: "follow", signal: ctl.signal, headers: { "User-Agent": "Mozilla/5.0 (Quartile research corpus; open-access text and data mining)", Accept: "application/pdf,*/*" } }); clearTimeout(t);
-    if (!r.ok) return "http " + r.status; const buf = Buffer.from(await r.arrayBuffer());
+    const r = await fetch(url,{redirect:"follow",signal:AbortSignal.timeout(60000),headers:{"User-Agent":"Mozilla/5.0 (Quartile research corpus; open-access text and data mining)",Accept:"application/pdf,*/*"}});
+    if (!r.ok) { await r.body?.cancel(); return "http " + r.status; }
+    const chunks = []; let size = 0;
+    for await (const chunk of r.body) {
+      size += chunk.length;
+      if (size > 30000000) return "too large";
+      chunks.push(chunk);
+    }
+    const buf = Buffer.concat(chunks);
     if (buf.length < 20000 || buf.slice(0, 5).toString() !== "%PDF-") return "not a pdf"; if (buf.length > 30e6) return "too large";
-    fs.writeFileSync(file, buf); return "ok";
+    atomic(file, buf); return "ok";
   } catch (e) { return "error " + (e.name || ""); }
 }
 async function build({ target = 500, fields = Object.keys(FIELDS), perJournal = 6, fromYear = 2019, newest = false, licenses = LICENSES } = {}) {
@@ -128,12 +143,12 @@ async function build({ target = 500, fields = Object.keys(FIELDS), perJournal = 
       L.loadBank(); const bank = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "bank.json"), "utf8"));
       const idx = readIndex(f), have = new Set(idx.papers.map(p => p.doi)); const per = Math.ceil(target / fields.length);
       for (const field of fields) {
-        fs.mkdirSync(path.join(f, field), { recursive: true });
+        fs.mkdirSync(path.join(f, "pdf", field), { recursive: true });
         let got = idx.papers.filter(p => p.field === field && p.file).length;
         const journals = bank.filter(j => j.ty === "j" && FIELDS[field](j)).sort((a, b) => b.s - a.s);
         say(`${field}: ${got} already in the folder; ${journals.length} Q1 journals to try`);
         for (const j of journals) {
-          if (got >= per) break; let took = 0;
+          if (got >= per) break; let took = idx.papers.filter(p=>p.field===field && p.journal===j.t).length; if(took >= perJournal) continue;
           const issns = (j.i || []).map(x => x.slice(0, 4) + "-" + x.slice(4)).join("|");
           const url = `https://api.openalex.org/works?${OA_KEY()}filter=primary_location.source.issn:${issns},from_publication_date:${fromYear}-01-01,type:article,is_oa:true&sort=${newest ? "publication_date:desc" : "cited_by_count:desc"}&per_page=25&select=doi,title,publication_year,best_oa_location,open_access`;
           const res = await getJSON(url); if (!res) continue;
@@ -141,7 +156,7 @@ async function build({ target = 500, fields = Object.keys(FIELDS), perJournal = 
             if (got >= per || took >= perJournal) break;
             const doi = (w.doi || "").replace("https://doi.org/", ""), loc = w.best_oa_location || {}, lic = loc.license || "";
             if (!doi || have.has(doi) || !loc.pdf_url || !licenses.includes(lic)) continue;
-            const file = path.join(f, field, safe(doi) + ".pdf"), st = await download(loc.pdf_url, file);
+            const file = path.join(f, "pdf", field, safe(doi) + ".pdf"), st = await download(loc.pdf_url, file);
             if (st !== "ok") { say(`skip ${doi}: ${st}`); continue; }
             idx.papers.push({ doi, title: w.title, year: w.publication_year, journal: j.t, field, license: lic, source: loc.pdf_url, file: path.relative(f, file) });
             have.add(doi); got++; took++; job.done++; writeIndex(f, idx);
@@ -153,7 +168,7 @@ async function build({ target = 500, fields = Object.keys(FIELDS), perJournal = 
       }
       await analyse();
     } catch (e) { job.error = e.message; say("error: " + e.message); }
-    job.running = false; job.phase = job.error ? "failed" : "done";
+    job.running = false; job.phase = job.error ? "failed" : "done"; clearInterval(keep); report();
   })();
   return status();
 }
@@ -163,33 +178,69 @@ function analyseInBackground() {
   if (job.running) return status();
   Object.assign(job, { running: true, phase: "analysing", done: 0, total: 0, startedAt: new Date().toISOString(), error: null });
   const keep = process.env.RENDER_EXTERNAL_URL ? setInterval(() => { if (!job.running) return clearInterval(keep); fetch(process.env.RENDER_EXTERNAL_URL + "/").catch(() => {}); }, 4 * 60 * 1000) : null;
-  analyse().catch(e => { job.error = e.message; }).finally(() => { job.running = false; job.phase = job.error ? "failed" : "done"; });
+  analyse().catch(e => { job.error = e.message; console.error("[corpus]",e.message); }).finally(() => { job.running = false; job.phase = job.error ? "failed" : "done"; clearInterval(keep); report(); });
   return status();
 }
 async function analyse() {
   const f = folder(); if (!f) throw new Error("No corpus folder is set.");
-  job.phase = "analysing"; const idx = readIndex(f);
-  // include files the user dropped into the folder
-  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+  const marker = path.join(f, "analysis.pending");
+  atomic(marker, "running");
+  INDEX = GRAMS = null;
+  job.phase = "analysing";
+  const idx = readIndex(f);
   const known = new Set(idx.papers.map(p => p.file));
-  walk(f).filter(x => /\.(pdf|docx|md|txt)$/i.test(x) && !/\.quartile\.txt$/.test(x) && !/corpus-(index|profile)\.json$/.test(x)).forEach(x => { const rel = path.relative(f, x); if (!known.has(rel)) idx.papers.push({ doi: null, title: path.basename(x), field: rel.split(path.sep).length > 1 && FIELDS[rel.split(path.sep)[0]] ? rel.split(path.sep)[0] : "user", license: "user file", file: rel }); });
-  job.total = idx.papers.length; job.done = 0; const measured = [];
-  // resumable: each paper's measurements (numbers only) are saved in the index as soon as they exist, so a crash
-  // on a small server loses at most one paper; a paper that was being read when the server died is skipped next time
+  function scan(dir) {
+    for (const e of fs.readdirSync(dir, { withFileTypes:true })) {
+      const file = path.join(dir, e.name), rel = path.relative(f, file);
+      if (e.isDirectory()) {
+        if (!["text","measures","lost+found"].includes(rel)) scan(file);
+      } else if (e.isFile() && /\.(pdf|docx|md|txt)$/i.test(rel) && !/\.quartile\.txt$/i.test(rel) && !known.has(rel)) {
+        const field = rel.split(path.sep)[rel.startsWith("pdf/") ? 1 : 0];
+        idx.papers.push({ file:rel, title:e.name, field:Object.hasOwn(FIELDS,field) ? field : "user", license:"user file" });
+      }
+    }
+  }
+  scan(f);
+  writeIndex(f,idx);
+  job.total = idx.papers.length; job.done = 0;
+  const measured = [];
   for (const p of idx.papers) {
-    if (p.m) { if (p.m.recognised >= 3 && p.m.totalWords >= 1500) measured.push(p); job.done++; continue; }
-    if (p.note) { job.done++; continue; }
-    if (p.attempting) { delete p.attempting; p.note = "skipped: the server stopped while reading this file (too large for its memory)"; writeIndex(f, idx); job.done++; continue; }
-    p.attempting = true; writeIndex(f, idx);
-    try { const t = await fileText(path.join(f, p.file)); const m = measurePaper(t); p.recognisedSections = m.recognised; p.words = m.totalWords; p.m = m; if (m.recognised >= 3 && m.totalWords >= 1500) measured.push(p); else p.note = "sections not recognised; excluded from the profile"; }
-    catch (e) { p.note = "could not read: " + e.message; }
-    delete p.attempting; writeIndex(f, idx); job.done++;
-    if (global.gc) global.gc(); await new Promise(r => setTimeout(r, 50));
+    const file = path.resolve(f,p.file);
+    const dest = path.join(f,"measures",p.file + ".json");
+    if (!file.startsWith(f + path.sep)) throw new Error("Invalid corpus path");
+    let record;
+    try {
+      const stat = fs.statSync(file);
+      if (!stat.isFile() || !fs.realpathSync(file).startsWith(fs.realpathSync(f) + path.sep)) throw new Error("Invalid input file");
+      if (stat.size > 30000000) throw new Error("File exceeds 30 MB");
+      const key = [stat.size,stat.mtimeMs].join("/");
+      const saved = read(dest,null);
+      if (saved?.m && saved.key === key) record = saved;
+      else {
+        record = { file:p.file, key, ...await isolate(file,f) };
+        atomic(dest,JSON.stringify(record));
+        console.error("[corpus] measured",p.file,"extraction peak KiB",record.extractionPeakKiB);
+      }
+    } catch (e) {
+      record = { file:p.file, error:e.message };
+      console.error("[corpus]",p.file,e.message);
+      say(p.file + ": " + e.message);
+      atomic(dest,JSON.stringify(record));
+    }
+    delete p.attempting; delete p.note; delete p.m;
+    if (record.m && record.m.recognised >= 3 && record.m.totalWords >= 1500) measured.push({...p,m:record.m});
+    job.done++;
+    if (job.done % 5 === 0) {
+      console.error("[corpus] processed",job.done,"of",job.total);
+      await sleep(250);
+    }
   }
   writeIndex(f, idx);
   const profile = { built: new Date().toISOString().slice(0, 10), note: "Measurements of full-text papers in your private corpus folder. No text is stored here.", n: measured.length, overall: summarise(measured), fields: {} };
   for (const field of [...new Set(measured.map(p => p.field))]) { const ps = measured.filter(p => p.field === field); if (ps.length >= 10) profile.fields[field] = summarise(ps); }
-  fs.writeFileSync(path.join(f, "corpus-profile.json"), JSON.stringify(profile, null, 1));
+  atomic(path.join(f, "corpus-profile.json"), JSON.stringify(profile, null, 1));
+  fs.rmSync(marker,{force:true});
+  if (fs.existsSync(path.join(f,"initial-build.json"))) atomic(path.join(f,"initial-build.json"),"null");
   say(`profile written: ${measured.length} of ${idx.papers.length} papers measured`); job.phase = "done";
   return profile;
 }
@@ -197,7 +248,40 @@ function status() {
   const f = folder(); if (!f) return { available: false, note: "No corpus folder is set. Set QUARTILE_CORPUS (local install) or run on a hosted server.", published: !!loadCorpusProfile() };
   const idx = readIndex(f), byField = {}; idx.papers.forEach(p => byField[p.field] = (byField[p.field] || 0) + 1);
   let prof = null; try { prof = JSON.parse(fs.readFileSync(path.join(f, "corpus-profile.json"), "utf8")); } catch (e) {}
-  return { available: true, folder: f, papers: idx.papers.length, byField, measured: prof ? prof.n : 0, profileBuilt: prof ? prof.built : null, job: { running: job.running, phase: job.phase, done: job.done, total: job.total, startedAt: job.startedAt, error: job.error, recent: job.log.slice(-12) } };
+  let measured = 0, maxExtractionKiB = 0;
+  const errors = [], excluded = [];
+  for (const p of idx.papers) {
+    const result = read(path.join(f,"measures",p.file+".json"),null);
+    if (result?.error) errors.push({ file:p.file, reason:result.error });
+    if (!result?.m) continue;
+    measured++;
+    maxExtractionKiB = Math.max(maxExtractionKiB,result.extractionPeakKiB || 0);
+    if (result.m.recognised < 3 || result.m.totalWords < 1500) excluded.push(p.file);
+  }
+  const disk = fs.statfsSync(f);
+  return { available:true, folder:f, freeBytes:disk.bavail*disk.bsize, papers:idx.papers.length, byField,
+    measured, maxExtractionKiB, errors, excluded, profilePapers:prof?.n || 0, profileBuilt:prof?.built || null,
+    job:{ ...job, log:undefined, recent:job.log.slice(-12) } };
+}
+
+function report() {
+  const s = status();
+  console.error("[corpus] status",JSON.stringify({...s, errors:s.errors.length, excluded:s.excluded.length, job:s.job.phase}));
+}
+function resume() {
+  try {
+    const f = folder();
+    if (!f || job.running) return;
+    report();
+    if (fs.existsSync(path.join(f,"analysis.pending"))) return analyseInBackground();
+    const seed = path.join(f,"initial-build.json");
+    if (process.env.QUARTILE_INITIAL_BUILD === "dec18" && !fs.existsSync(seed)) {
+      if (readIndex(f).papers.length || fs.readdirSync(path.join(f,"pdf"),{recursive:true}).some(x=>x.endsWith(".pdf"))) return analyseInBackground();
+      atomic(seed,JSON.stringify({target:120,fields:["finance","small_business","management"],perJournal:6,fromYear:2019}));
+    }
+    const config = read(seed,null);
+    if (config) build(config).catch(e=>console.error("[corpus]",e.message));
+  } catch(e) { job.error=e.message; job.phase="failed"; console.error("[corpus]",e.message); }
 }
 // The folder's profile if it exists, otherwise the published profile in data/ (measurements only, no text).
 function loadCorpusProfile() { const f = folder(); for (const p of [f && path.join(f, "corpus-profile.json"), path.join(__dirname, "..", "data", "corpus-profile.json")]) { if (!p) continue; try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch (e) {} } return null; }
@@ -273,4 +357,4 @@ async function originality(text) {
 }
 async function sentenceLookup() { if (!folder()) return null; if (!GRAMS) await buildGrams(); return s => { const w = normW(s); let run = 0, max = 0, at = -1; for (let k = 0; k + NG <= w.length; k++) { const i = GRAMS.get(w.slice(k, k + NG).join(" ")); if (i !== undefined) { run++; if (run > max) { max = run; at = i; } } else run = 0; } if (!max) return null; const d = INDEX.docs[at]; return { id: d.p.doi || d.p.file, title: (d.p.title || "corpus paper") + (d.p.doi ? " (doi:" + d.p.doi + ")" : ""), covered: Math.min(1, (max + NG - 1) / w.length) }; }; }
 export { analyseInBackground, benchmark, exportProfile, loadCorpusProfile, sentenceLookup, build, analyse, status, compare, search, originality, measurePaper, fileText, pdfToText, summarise };
-export default { analyseInBackground, benchmark, exportProfile, loadCorpusProfile, sentenceLookup, build, analyse, status, compare, search, originality, measurePaper, fileText, pdfToText, summarise };
+export default { resume, analyseInBackground, benchmark, exportProfile, loadCorpusProfile, sentenceLookup, build, analyse, status, compare, search, originality, measurePaper, fileText, pdfToText, summarise };

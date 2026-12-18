@@ -90,7 +90,7 @@ function build() {
     async () => json(CP.status(), "corpus_status"));
   s.registerTool("corpus_build", { title: "Build the full-text corpus", description: "Starts a background job on the user's computer: downloads open-access, Creative-Commons-licensed Q1 articles (finance, small business, management; 2019 or later) as PDFs from the publishers' open-access copies into the corpus folder, then extracts and measures every section. Takes a while; check corpus_status. Texts stay in the folder; only measurements are written to corpus-profile.json.", inputSchema: { target: z.number().int().min(10).max(1000).default(500), fields: z.array(z.enum(["finance", "small_business", "management"])).optional(), per_journal: z.number().int().min(1).max(20).default(6), from_year: z.number().int().min(2000).max(2100).default(2019), newest: z.boolean().default(false).describe("Take the newest papers instead of the most cited") }, annotations: { readOnlyHint: false, openWorldHint: true, destructiveHint: false } },
     async ({ target, fields, per_journal, from_year, newest }) => { try { return json(await CP.build({ target, fields, perJournal: per_journal, fromYear: from_year, newest }), "corpus_status"); } catch (e) { return json({ error: e.message }, "corpus_status"); } });
-  s.registerTool("corpus_analyse", { title: "Re-measure the corpus", description: "Re-reads every PDF, DOCX, Markdown and text file in the corpus folder (including papers the user added) and rebuilds corpus-profile.json in the background (check corpus_status; resumes after a restart): section-by-section medians for length, paragraph size, citation density, sentence length, voice, hedging and introduction moves.", inputSchema: {}, annotations: { readOnlyHint: false, openWorldHint: false } },
+  s.registerTool("corpus_analyse", { title: "Re-measure the corpus", description: "Measures new or changed files, including PDF, DOCX, Markdown and text file in the corpus folder (including papers the user added) and rebuilds corpus-profile.json in the background (check corpus_status; resumes after a restart): section-by-section medians for length, paragraph size, citation density, sentence length, voice, hedging and introduction moves.", inputSchema: {}, annotations: { readOnlyHint: false, openWorldHint: false } },
     async () => { try { return json(CP.analyseInBackground(), "corpus_status"); } catch (e) { return json({ error: e.message }, "corpus_status"); } });
   s.registerTool("corpus_compare", { title: "Compare a manuscript with the full-text corpus", description: "Measures the manuscript section by section (introduction, literature, methods, results, discussion, conclusion) and compares each with the corpus papers of the same field: share of the paper, words per paragraph, citations per 1,000 words, sentence length, voice, hedging, causal verbs, and the opening move of the introduction. Patterns only; no text is reused.", inputSchema: { text: txt, field: z.enum(["finance", "small_business", "management"]).optional() }, annotations: RO },
     async ({ text, field }) => json(CP.compare(text, field), "corpus"));
@@ -207,10 +207,12 @@ async function main() {
     app.get(route, deny); app.delete(route, deny);
     // Journal bank: a local file (QUARTILE_BANK) if present, otherwise the public SCImago list downloaded at start-up.
     if (!L.loadBank() && process.env.QUARTILE_FETCH_BANK !== "0") L.fetchBank().then(n => console.error(`Journal bank: ${n} journals loaded from SCImago`)).catch(e => console.error("Journal bank not loaded: " + e.message));
+    CP.resume();
     const port = +process.env.PORT || 8787; app.listen(port, () => console.error(`Quartile MCP on http://localhost:${port}${secret ? "/mcp/<secret>" : "/mcp"}${token ? " (bearer token required)" : ""}`));
   } else {
     const { StdioServerTransport } = await import("@modelcontextprotocol/sdk/server/stdio.js");
     await build().connect(new StdioServerTransport());
+    CP.resume();
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) main().catch(e => { console.error(e); process.exit(1); });

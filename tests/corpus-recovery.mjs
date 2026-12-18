@@ -1,0 +1,33 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import assert from 'node:assert/strict';
+import CP from '../mcp/corpus.js';
+import {isolate} from '../mcp/checkpoints.js';
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'quartile-'));
+process.env.QUARTILE_CORPUS_DIR=dir;
+delete process.env.QUARTILE_INITIAL_BUILD;
+try {
+  const pdf=path.join(dir,'pdf/finance');
+  fs.mkdirSync(pdf,{recursive:true});
+  const sample=['Introduction','Methods','Results','Discussion'].map(h=>'# '+h+'\n\n'+'This is a study of financing decisions. '.repeat(70)).join('\n\n');
+  for(let i=0;i<6;i++) fs.writeFileSync(path.join(pdf,i+'.md'),sample);
+  fs.writeFileSync(path.join(pdf,'bad.pdf'),'bad');
+  const huge=path.join(pdf,'huge.pdf');
+  fs.writeFileSync(huge,''); fs.truncateSync(huge,30000001);
+  await assert.rejects(isolate(path.join(pdf,'0.md'),dir,1),/timed out/);
+  await CP.analyse();
+  let s=CP.status();
+  assert.equal(s.measured,6); assert.equal(s.errors.length,2); assert.equal(s.profilePapers,6);
+  const file=path.join(dir,'measures/pdf/finance/1.md.json');
+  const before=fs.statSync(file).mtimeMs;
+  fs.unlinkSync(path.join(dir,'measures/pdf/finance/2.md.json'));
+  fs.writeFileSync(path.join(dir,'analysis.pending'),'running');
+  CP.resume();
+  while(CP.status().job.running) await new Promise(r=>setTimeout(r,50));
+  s=CP.status();
+  assert.equal(s.measured,6); assert.equal(s.papers,8);
+  assert.equal(fs.statSync(file).mtimeMs,before);
+  assert.ok(s.profileBuilt); assert.equal(s.job.phase,'done');
+  assert.ok(!fs.existsSync(path.join(dir,'analysis.pending')));
+} finally {fs.rmSync(dir,{recursive:true,force:true});}
