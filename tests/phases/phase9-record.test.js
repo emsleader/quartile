@@ -173,7 +173,7 @@ await tool("record_event").handler({ paper_id: "TEST-TOOL", type: "submitted", o
 const tl = await tool("record_letter").handler({ paper_id: "TEST-TOOL", type: "review_received", occurred_at: "2026-04-20", actor: "editor", body: L("L3-comment.txt") });
 assert.equal(tl.requests.length, 5);
 assert.equal((await tool("record_requests").handler({ action: "open", paper_id: "TEST-TOOL", revision: "1" })).open.length, 5);
-await assert.rejects(tool("record_lessons").handler({ action: "approve", lesson_id: tl.lessons[0].id }), /owner_confirm/);
+{ const q = await tool("record_lessons").handler({ action: "approve", lesson_id: tl.lessons[0].id, owner_confirm: true }); assert.equal(q.needs_approval, true, "SWGP: owner_confirm is not approval; the owner approves the request"); }
 assert.ok((await tool("record_timeline").handler({ paper_id: "TEST-TOOL", format: "md" })).markdown.includes("review_received"));
 assert.ok((await tool("record_stats").handler({})).label);
 assert.equal((await tool("record_event").handler({ action: "replay", paper_id: "TEST-TOOL" })).steps.length, 2);

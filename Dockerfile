@@ -10,6 +10,7 @@ COPY data ./data
 COPY rulebook ./rulebook
 COPY tools ./tools
 COPY schemas ./schemas
+COPY app ./app
 COPY docker-start.sh ./docker-start.sh
 ENV PORT=8787 NODE_ENV=production
 EXPOSE 8787

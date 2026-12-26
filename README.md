@@ -77,7 +77,7 @@ Deploy the included `Dockerfile` to any container host. On Render: New → Bluep
 - **ChatGPT:** Settings → Apps & Connectors → Advanced → Developer mode → Create, paste the URL, Authentication: No authentication.
 - **Claude (claude.ai, desktop and mobile):** Settings → Connectors → Add custom connector, paste the URL.
 
-The server is stateless and stores nothing, but manuscripts pass through the host you deploy to. A free Render instance sleeps when idle, so the first call can take about a minute.
+The server stores no manuscripts, but they pass through the host you deploy to. The full-text corpus needs a persistent disk mounted exactly at `QUARTILE_CORPUS_DIR` (`render.yaml`: 5 GB at `/data/corpus`, Starter plan); attach the disk before setting the variable, or the container stops at start-up.
 
 ### 3. As a library
 ```js

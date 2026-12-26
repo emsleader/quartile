@@ -10,3 +10,4 @@ data/*.csv
 !data/corpus-sources.json
 !data/prose-rules.json
 !tests/file_check/fixtures/*.docx
+!tests/author/fixtures/*.docx

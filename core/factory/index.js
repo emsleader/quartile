@@ -135,6 +135,16 @@ export async function run(id, { files = {}, ...ctx }) {
   save(s); return { ran, status: status(s) };
 }
 
+/** The checks an approval must pass, without changing anything (used before asking the author). */
+export function precheck(id, { stage, decision, second_reviewer }) {
+  const s = load(id), n = s.current, st = STAGES[n], rec = s.stages[n];
+  if (stage !== n) throw new Error(`Stage ${n} (${st.name}) is the current stage; stages are approved in order.`);
+  if (st.gate === "mechanical") throw new Error("This stage has no human gate: it passes when its checks pass.");
+  if (rec.state !== "awaiting approval") throw new Error(`Stage ${n} is "${rec.state}": run it and fix the failed checks first.`);
+  if (st.decision && !st.decision.includes(decision)) throw new Error("Decision: go, reframe or stop.");
+  if (n === 2 && !String(second_reviewer || "").trim()) throw new Error("Name the second reviewer who checked a random sample of the screening.");
+  return true;
+}
 /** A named person approves the current stage (or records go/reframe/stop at Stage 1). */
 export function approve(id, { stage, approver, decision, second_reviewer, note }) {
   const s = load(id), n = s.current, st = STAGES[n], rec = s.stages[n];
@@ -175,4 +185,4 @@ export function status(s) {
     status_file: file(s.paper_id) };
 }
 export function list() { if (!fs.existsSync(dir())) return []; return fs.readdirSync(dir()).filter(f => f.endsWith(".json")).map(f => status(f.slice(0, -5))); }
-export default { STAGES, TARGETS, start, run, approve, reopen, status, list, gates, load, sha256 };
+export default { precheck, STAGES, TARGETS, start, run, approve, reopen, status, list, gates, load, sha256 };

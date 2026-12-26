@@ -135,8 +135,9 @@ export async function apply(opts) {
             const copiedVoice = [...shingles(rev)].filter(s => voiceSh.has(s) && !shingles(p.text).has(s));
             let corpus = null; if (CP) { try { corpus = await CP.originality(rev); if (corpus && corpus.error) corpus = null; } catch (e) { corpus = null; } }
             const corpusHit = !!(corpus && corpus.pass === false);
-            entry.originality = copiedVoice.length ? `fail: ${copiedVoice.length} eight-word phrase(s) copied from your voice samples` : corpusHit ? "fail: wording found in the Q1 corpus" : corpus ? "pass" : "pass (voice samples checked; no corpus on this machine)";
-            if (!copiedVoice.length && !corpusHit) { text = rev; entry.action = "rewritten"; }
+            entry.originality = copiedVoice.length ? `fail: ${copiedVoice.length} eight-word phrase(s) copied from your voice samples` : corpusHit ? "fail: wording found in the Q1 corpus" : corpus ? "pass" : "voice samples checked; corpus check not run (no corpus on this machine)";
+            // SWGP: verification never applies a revision. It becomes a proposal for the author (writing_governance / proofread_submission modes).
+            if (!copiedVoice.length && !corpusHit) { entry.action = "verified: awaiting author approval"; entry.candidate_sha256 = sha(rev); }
           }
         }
         log.push(entry);
@@ -145,13 +146,13 @@ export async function apply(opts) {
     }
     // safe grammar fixes (live LanguageTool, only when allowed: it sends the text out)
     let revised = paras.map(p => p.text).join("\n\n");
-    if (live) {
+    if (live && opts._network_authorised) {
+      // grammar suggestions are listed per paragraph and never applied: each must go through a proposal and the author's approval
       const g = await NET.grammar(revised, { language: language_variant });
-      // only spelling, grammar and punctuation edits, and never an edit that touches a number
-      const reps = (g.issues || []).filter(x => /possible typo|grammar|punctuation|casing|typography|spelling/i.test(x.category || "") && x.edit && !/\d/.test(x.edit.quote + x.edit.replacement))
-        .map(x => x.edit);
-      if (reps.length) { const a = L.applyReplacements(revised, reps, locked_terms); if (a.applied) { revised = a.text; log.push({ file: F.name, paragraph: "*", issue: "grammar (LanguageTool)", action: `grammar fix ×${a.applied}`, verify_rewrite: "guarded by apply_replacements", originality: "n/a" }); } }
-    } else log.push({ file: F.name, paragraph: "*", issue: "grammar", action: "not run", verify_rewrite: "n/a", originality: "n/a", note: "grammar_check sends the text to LanguageTool; set live: true to allow it" });
+      const sugg = (g.issues || []).filter(x => /possible typo|grammar|punctuation|casing|typography|spelling/i.test(x.category || "") && x.edit && !/\d/.test(x.edit.quote + x.edit.replacement)).map(x => ({ quote: x.edit.quote, replacement: x.edit.replacement, category: x.category, message: x.message }));
+      log.push({ file: F.name, paragraph: "*", issue: "grammar (LanguageTool)", action: `${sugg.length} suggestion(s) listed, none applied`, verify_rewrite: "n/a", originality: "n/a" });
+      (opts._grammar ||= []).push({ file: F.name, suggestions: sugg });
+    } else log.push({ file: F.name, paragraph: "*", issue: "grammar", action: "not run", verify_rewrite: "n/a", originality: "n/a", note: live ? "network use not authorised by the author (network_request_id)" : "grammar_check sends the text to LanguageTool; it runs only with live: true and an author-approved network request" });
     // whole-file checks
     const claims = EV.claimAudit(revised);
     const reg = REG.registry(revised, []);
@@ -159,8 +160,8 @@ export async function apply(opts) {
     // references
     const doc2 = parseText(revised);
     const unsupported = doc2.sentences.filter(s => ["introduction", "literature", "discussion", "opening"].includes(s.section) && UNSUPPORTED.test(s.text) && !CITE1.test(s.text));
-    const refs = { file: F.name, references: doc2.citations.references.length, verified: null, not_verified: null, live: live ? "Crossref (reference strings and DOIs only)" : "not run (set live: true)", unsupported_claims: [] };
-    if (live && refs.references) { const vr = await NET.verifyReferences(revised); refs.verified = vr.verified; refs.not_verified = vr.checked - vr.verified; refs.problems = (vr.results || []).filter(r => r.severity === "high" || r.severity === "med").map(r => ({ reference: (r.reference || r.text || "").slice(0, 160), problem: r.problem || r.status })); }
+    const refs = { file: F.name, references: doc2.citations.references.length, verified: null, not_verified: null, live: live && opts._network_authorised ? "Crossref (reference strings and DOIs only)" : live ? "not run: network use not authorised" : "not run (set live: true)", unsupported_claims: [] };
+    if (live && opts._network_authorised && refs.references) { const vr = await NET.verifyReferences(revised); refs.verified = vr.verified; refs.not_verified = vr.checked - vr.verified; refs.problems = (vr.results || []).filter(r => r.severity === "high" || r.severity === "med").map(r => ({ reference: (r.reference || r.text || "").slice(0, 160), problem: r.problem || r.status })); }
     for (const s of unsupported.slice(0, 15)) refs.unsupported_claims.push({ sentence: s.text, section: s.section, candidates: await candidates(s.text, { paper_type }) });
     refReport.push(refs);
     // file properties and readiness
@@ -179,9 +180,9 @@ export async function apply(opts) {
   const disclosure = inputs.map(F => ({ file: F.name, statement_in_input: F.doc.paragraphs.filter(p => !p.isHeading && DISCLOSURE.test(p.text)).map(p => p.text) }));
   const policy = journal_policy_text ? { source: "supplied by you", relevant: (journal_policy_text.match(/[^.]*\b(AI|artificial intelligence|language model|ChatGPT|generative|writing (support|assistance)|editing)\b[^.]*\./gi) || []).map(s => s.trim()).slice(0, 10) } : { source: null, relevant: [], note: target_journal ? `Read ${target_journal}'s policy on generative AI and writing support, or pass its text as journal_policy_text.` : "No target journal given." };
   return { kind: "proofread_result", mode: "apply", seed, paper_type, language_variant, target_journal,
-    files: outFiles, log, number_mismatches: numberTable, references: refReport, readiness, not_processed: notProcessed,
+    files: outFiles, log, grammar_suggestions: opts._grammar || [], number_mismatches: numberTable, references: refReport, readiness, not_processed: notProcessed,
     disclosure: { statements: disclosure, journal_policy: policy, rule: "Quartile never adds, removes or changes a disclosure statement; that is your decision." },
-    note: "Numbers and citations were not changed; a revision that changed them was rejected and the original kept. Candidate references are suggestions only (DOI and quartile required) and were not inserted. " + CLOSING };
+    note: "No revision was applied: verified revisions await the author's approval (proposal register, one-time code or terminal). A revision that changed numbers or citations was rejected and the original kept. Candidate references are suggestions only (DOI and quartile required) and were not inserted. " + CLOSING };
 }
 
 export default { plan, apply, paragraphIssues };
