@@ -6,14 +6,12 @@ services:
     plan: starter
     disk:
       name: quartile-corpus
-      mountPath: /var/lib/quartile/corpus
+      mountPath: /data/corpus
       sizeGB: 5
     healthCheckPath: /
     envVars:
       - key: QUARTILE_CORPUS_DIR
-        value: /var/lib/quartile/corpus
-      - key: QUARTILE_INITIAL_BUILD
-        value: dec18
+        value: /data/corpus
       - key: QUARTILE_SECRET
         generateValue: true
       - key: OPENALEX_API_KEY   # free key from openalex.org/settings/api (required by OpenAlex since February 2026)
