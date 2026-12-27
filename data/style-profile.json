@@ -64,28 +64,27 @@
   },
   "dataClauseShare": 0.13,
   "firstMove": {
-   "background": 0.535,
-   "aim": 0.234,
-   "finding": 0.106,
+   "background": 0.619,
+   "aim": 0.246,
    "method": 0.078,
-   "implication": 0.032,
-   "gap": 0.016
+   "finding": 0.04,
+   "gap": 0.018
   },
   "lastMove": {
-   "background": 0.397,
-   "finding": 0.246,
+   "background": 0.403,
+   "finding": 0.24,
    "implication": 0.206,
    "aim": 0.068,
    "method": 0.064,
    "gap": 0.02
   },
   "movePresence": {
-   "background": 0.904,
+   "background": 0.924,
    "gap": 0.184,
-   "aim": 0.653,
+   "aim": 0.661,
    "method": 0.561,
-   "finding": 0.691,
-   "implication": 0.529
+   "finding": 0.649,
+   "implication": 0.517
   }
  },
  "fields": {
@@ -150,27 +149,27 @@
    },
    "dataClauseShare": 0.132,
    "firstMove": {
-    "background": 0.419,
-    "aim": 0.257,
+    "background": 0.485,
+    "aim": 0.275,
     "method": 0.15,
-    "finding": 0.138,
-    "implication": 0.036
+    "finding": 0.084,
+    "gap": 0.006
    },
    "lastMove": {
-    "finding": 0.383,
-    "background": 0.377,
+    "background": 0.389,
+    "finding": 0.371,
     "implication": 0.15,
     "method": 0.054,
     "aim": 0.024,
     "gap": 0.012
    },
    "movePresence": {
-    "background": 0.826,
+    "background": 0.85,
     "gap": 0.078,
-    "aim": 0.593,
+    "aim": 0.611,
     "method": 0.599,
-    "finding": 0.766,
-    "implication": 0.443
+    "finding": 0.737,
+    "implication": 0.419
    }
   },
   "small_business": {
@@ -234,28 +233,27 @@
    },
    "dataClauseShare": 0.162,
    "firstMove": {
-    "background": 0.557,
+    "background": 0.629,
     "aim": 0.287,
-    "finding": 0.066,
     "method": 0.042,
     "gap": 0.03,
-    "implication": 0.018
+    "finding": 0.012
    },
    "lastMove": {
-    "background": 0.371,
+    "background": 0.377,
     "implication": 0.234,
-    "finding": 0.168,
+    "finding": 0.162,
     "aim": 0.102,
     "method": 0.096,
     "gap": 0.03
    },
    "movePresence": {
-    "background": 0.922,
+    "background": 0.94,
     "gap": 0.275,
     "aim": 0.76,
     "method": 0.647,
-    "finding": 0.725,
-    "implication": 0.623
+    "finding": 0.701,
+    "implication": 0.617
    }
   },
   "management": {
@@ -319,11 +317,10 @@
    },
    "dataClauseShare": 0.096,
    "firstMove": {
-    "background": 0.629,
-    "aim": 0.156,
-    "finding": 0.114,
-    "implication": 0.042,
+    "background": 0.743,
+    "aim": 0.174,
     "method": 0.042,
+    "finding": 0.024,
     "gap": 0.018
    },
    "lastMove": {
@@ -335,12 +332,12 @@
     "gap": 0.018
    },
    "movePresence": {
-    "background": 0.964,
+    "background": 0.982,
     "gap": 0.198,
-    "aim": 0.605,
+    "aim": 0.611,
     "method": 0.437,
-    "finding": 0.581,
-    "implication": 0.521
+    "finding": 0.509,
+    "implication": 0.515
    }
   }
  },
@@ -406,9 +403,8 @@
    },
    "dataClauseShare": 0.5,
    "firstMove": {
+    "background": 0.5,
     "aim": 0.333,
-    "background": 0.333,
-    "finding": 0.167,
     "method": 0.167
    },
    "lastMove": {
@@ -566,10 +562,9 @@
    },
    "dataClauseShare": 0.167,
    "firstMove": {
-    "finding": 0.333,
-    "background": 0.167,
-    "implication": 0.167,
-    "aim": 0.167,
+    "background": 0.333,
+    "aim": 0.333,
+    "finding": 0.167,
     "method": 0.167
    },
    "lastMove": {
@@ -577,12 +572,12 @@
     "background": 0.333
    },
    "movePresence": {
-    "background": 0.667,
+    "background": 0.833,
     "gap": 0,
-    "aim": 0.167,
+    "aim": 0.333,
     "method": 0.667,
     "finding": 1,
-    "implication": 0.167
+    "implication": 0
    }
   },
   "Journal of Management": {
@@ -646,9 +641,8 @@
    },
    "dataClauseShare": 0,
    "firstMove": {
-    "background": 0.5,
-    "aim": 0.333,
-    "finding": 0.167
+    "background": 0.667,
+    "aim": 0.333
    },
    "lastMove": {
     "background": 0.833,
@@ -659,7 +653,7 @@
     "gap": 0.167,
     "aim": 0.667,
     "method": 0.167,
-    "finding": 0.333,
+    "finding": 0.167,
     "implication": 0.667
    }
   },
@@ -881,9 +875,8 @@
    },
    "dataClauseShare": 0,
    "firstMove": {
-    "method": 0.5,
-    "background": 0.333,
-    "implication": 0.167
+    "background": 0.5,
+    "method": 0.5
    },
    "lastMove": {
     "background": 0.5,
@@ -891,12 +884,12 @@
     "method": 0.167
    },
    "movePresence": {
-    "background": 0.5,
+    "background": 0.667,
     "gap": 0,
     "aim": 0.5,
     "method": 0.667,
     "finding": 0.5,
-    "implication": 0.5
+    "implication": 0.333
    }
   },
   "Journal of Accounting and Economics": {
@@ -1117,8 +1110,7 @@
    },
    "dataClauseShare": 0.167,
    "firstMove": {
-    "background": 0.333,
-    "finding": 0.333,
+    "background": 0.667,
     "aim": 0.167,
     "method": 0.167
    },
@@ -1128,7 +1120,7 @@
     "gap": 0.167
    },
    "movePresence": {
-    "background": 0.5,
+    "background": 0.667,
     "gap": 0.333,
     "aim": 0.167,
     "method": 0.667,
@@ -1356,7 +1348,7 @@
    "dataClauseShare": 0,
    "firstMove": {
     "background": 0.833,
-    "implication": 0.167
+    "aim": 0.167
    },
    "lastMove": {
     "background": 0.5,
@@ -1434,20 +1426,20 @@
    },
    "dataClauseShare": 0.167,
    "firstMove": {
-    "background": 0.333,
+    "background": 0.5,
     "method": 0.333,
-    "finding": 0.333
+    "finding": 0.167
    },
    "lastMove": {
-    "finding": 0.833,
-    "background": 0.167
+    "finding": 0.667,
+    "background": 0.333
    },
    "movePresence": {
     "background": 0.5,
     "gap": 0,
     "aim": 0.5,
     "method": 0.333,
-    "finding": 0.833,
+    "finding": 0.667,
     "implication": 0
    }
   },
@@ -1512,17 +1504,16 @@
    },
    "dataClauseShare": 0,
    "firstMove": {
-    "background": 0.333,
+    "background": 0.5,
     "aim": 0.333,
-    "method": 0.167,
-    "finding": 0.167
+    "method": 0.167
    },
    "lastMove": {
     "background": 0.833,
     "aim": 0.167
    },
    "movePresence": {
-    "background": 0.833,
+    "background": 1,
     "gap": 0.167,
     "aim": 0.833,
     "method": 0.5,
@@ -1671,8 +1662,8 @@
    },
    "dataClauseShare": 0,
    "firstMove": {
-    "background": 0.667,
-    "finding": 0.333
+    "finding": 0.5,
+    "background": 0.5
    },
    "lastMove": {
     "finding": 0.5,
@@ -1680,11 +1671,11 @@
     "background": 0.167
    },
    "movePresence": {
-    "background": 1,
+    "background": 0.833,
     "gap": 0,
     "aim": 0.5,
     "method": 0.5,
-    "finding": 1,
+    "finding": 0.833,
     "implication": 0.667
    }
   },
@@ -1749,10 +1740,10 @@
    },
    "dataClauseShare": 0,
    "firstMove": {
-    "aim": 0.5,
+    "aim": 0.333,
+    "finding": 0.333,
     "method": 0.167,
-    "background": 0.167,
-    "finding": 0.167
+    "background": 0.167
    },
    "lastMove": {
     "finding": 0.5,
@@ -2066,10 +2057,10 @@
    },
    "dataClauseShare": 0,
    "firstMove": {
-    "implication": 0.333,
     "background": 0.333,
-    "method": 0.167,
-    "aim": 0.167
+    "aim": 0.333,
+    "gap": 0.167,
+    "method": 0.167
    },
    "lastMove": {
     "background": 0.5,
@@ -2078,10 +2069,10 @@
    "movePresence": {
     "background": 1,
     "gap": 0.333,
-    "aim": 0.5,
+    "aim": 0.667,
     "method": 0.333,
     "finding": 0.833,
-    "implication": 0.833
+    "implication": 0.667
    }
   },
   "International Review of Financial Analysis": {
@@ -2222,22 +2213,22 @@
    },
    "dataClauseShare": 0.167,
    "firstMove": {
-    "finding": 0.5,
+    "background": 0.5,
     "method": 0.167,
     "aim": 0.167,
-    "background": 0.167
+    "finding": 0.167
    },
    "lastMove": {
-    "background": 0.5,
-    "finding": 0.333,
-    "implication": 0.167
+    "background": 0.667,
+    "implication": 0.167,
+    "finding": 0.167
    },
    "movePresence": {
     "background": 0.667,
     "gap": 0,
     "aim": 0.167,
     "method": 0.333,
-    "finding": 0.833,
+    "finding": 0.667,
     "implication": 0.333
    }
   },
@@ -2302,9 +2293,8 @@
    },
    "dataClauseShare": 0.167,
    "firstMove": {
-    "background": 0.5,
-    "aim": 0.333,
-    "implication": 0.167
+    "aim": 0.5,
+    "background": 0.5
    },
    "lastMove": {
     "background": 0.333,
@@ -2314,10 +2304,10 @@
    "movePresence": {
     "background": 1,
     "gap": 0,
-    "aim": 0.667,
+    "aim": 0.833,
     "method": 0.667,
     "finding": 0.667,
-    "implication": 0.167
+    "implication": 0
    }
   },
   "International Business Review": {
@@ -2381,9 +2371,9 @@
    },
    "dataClauseShare": 0.167,
    "firstMove": {
-    "background": 0.5,
-    "finding": 0.333,
-    "aim": 0.167
+    "background": 0.667,
+    "aim": 0.167,
+    "finding": 0.167
    },
    "lastMove": {
     "background": 0.5,
@@ -2395,7 +2385,7 @@
     "gap": 0,
     "aim": 0.5,
     "method": 0.333,
-    "finding": 0.833,
+    "finding": 0.667,
     "implication": 0.5
    }
   },
@@ -2538,10 +2528,8 @@
    },
    "dataClauseShare": 0.125,
    "firstMove": {
-    "background": 0.5,
-    "aim": 0.25,
-    "implication": 0.125,
-    "finding": 0.125
+    "background": 0.75,
+    "aim": 0.25
    },
    "lastMove": {
     "background": 0.375,
@@ -2550,7 +2538,7 @@
     "gap": 0.125
    },
    "movePresence": {
-    "background": 0.75,
+    "background": 1,
     "gap": 0.25,
     "aim": 0.625,
     "method": 0.375,
@@ -2784,17 +2772,16 @@
     "aim": 0.375
    },
    "lastMove": {
-    "background": 0.375,
+    "background": 0.5,
     "method": 0.25,
-    "implication": 0.25,
-    "finding": 0.125
+    "implication": 0.25
    },
    "movePresence": {
     "background": 0.875,
     "gap": 0.125,
     "aim": 0.5,
     "method": 0.625,
-    "finding": 0.625,
+    "finding": 0.5,
     "implication": 0.625
    }
   },
@@ -2859,8 +2846,7 @@
    },
    "dataClauseShare": 0.125,
    "firstMove": {
-    "background": 0.75,
-    "finding": 0.125,
+    "background": 0.875,
     "aim": 0.125
    },
    "lastMove": {
@@ -3019,10 +3005,9 @@
    },
    "dataClauseShare": 0.25,
    "firstMove": {
-    "background": 0.625,
+    "background": 0.75,
     "aim": 0.125,
-    "method": 0.125,
-    "finding": 0.125
+    "method": 0.125
    },
    "lastMove": {
     "background": 0.625,
@@ -3335,8 +3320,7 @@
    },
    "dataClauseShare": 0.25,
    "firstMove": {
-    "background": 0.875,
-    "implication": 0.125
+    "background": 1
    },
    "lastMove": {
     "implication": 0.25,
@@ -3352,7 +3336,7 @@
     "aim": 0.75,
     "method": 0.5,
     "finding": 0.75,
-    "implication": 0.75
+    "implication": 0.625
    }
   },
   "Journal of Small Business and Entrepreneurship": {
@@ -3416,8 +3400,7 @@
    },
    "dataClauseShare": 0.25,
    "firstMove": {
-    "background": 0.625,
-    "finding": 0.25,
+    "background": 0.875,
     "aim": 0.125
    },
    "lastMove": {
@@ -3428,7 +3411,7 @@
     "implication": 0.125
    },
    "movePresence": {
-    "background": 0.875,
+    "background": 1,
     "gap": 0.25,
     "aim": 0.875,
     "method": 0.5,
@@ -3497,8 +3480,7 @@
    },
    "dataClauseShare": 0,
    "firstMove": {
-    "background": 0.625,
-    "finding": 0.375
+    "background": 1
    },
    "lastMove": {
     "background": 0.5,
@@ -3510,7 +3492,7 @@
     "gap": 0.125,
     "aim": 0.5,
     "method": 0.5,
-    "finding": 0.5,
+    "finding": 0.25,
     "implication": 0.75
    }
   },
@@ -3816,9 +3798,7 @@
    "dataClauseShare": 0.125,
    "firstMove": {
     "aim": 0.625,
-    "finding": 0.125,
-    "implication": 0.125,
-    "background": 0.125
+    "background": 0.375
    },
    "lastMove": {
     "background": 0.375,
@@ -3831,7 +3811,7 @@
     "gap": 0.25,
     "aim": 1,
     "method": 0.875,
-    "finding": 1,
+    "finding": 0.875,
     "implication": 1
    }
   },
@@ -4056,9 +4036,8 @@
    },
    "dataClauseShare": 0,
    "firstMove": {
-    "background": 0.667,
-    "aim": 0.167,
-    "implication": 0.167
+    "background": 0.833,
+    "aim": 0.167
    },
    "lastMove": {
     "background": 0.5,
@@ -4136,8 +4115,7 @@
    },
    "dataClauseShare": 0,
    "firstMove": {
-    "background": 0.833,
-    "finding": 0.167
+    "background": 1
    },
    "lastMove": {
     "background": 0.833,
@@ -4148,7 +4126,7 @@
     "gap": 0,
     "aim": 0.5,
     "method": 0.167,
-    "finding": 0.5,
+    "finding": 0.167,
     "implication": 0.333
    }
   },
@@ -4446,8 +4424,7 @@
    },
    "dataClauseShare": 0,
    "firstMove": {
-    "background": 0.5,
-    "finding": 0.333,
+    "background": 0.833,
     "method": 0.167
    },
    "lastMove": {
@@ -4525,10 +4502,8 @@
    },
    "dataClauseShare": 0,
    "firstMove": {
-    "implication": 0.333,
-    "background": 0.333,
-    "aim": 0.167,
-    "finding": 0.167
+    "background": 0.667,
+    "aim": 0.333
    },
    "lastMove": {
     "implication": 0.333,
@@ -4541,8 +4516,8 @@
     "gap": 0.333,
     "aim": 0.833,
     "method": 0.167,
-    "finding": 0.667,
-    "implication": 0.667
+    "finding": 0.5,
+    "implication": 0.5
    }
   },
   "Journal of Human Resources": {
@@ -4606,20 +4581,20 @@
    },
    "dataClauseShare": 0,
    "firstMove": {
-    "finding": 0.5,
-    "background": 0.333,
-    "aim": 0.167
+    "background": 0.667,
+    "aim": 0.167,
+    "finding": 0.167
    },
    "lastMove": {
     "finding": 0.667,
     "background": 0.333
    },
    "movePresence": {
-    "background": 0.667,
+    "background": 1,
     "gap": 0,
     "aim": 0.333,
     "method": 0.5,
-    "finding": 1,
+    "finding": 0.833,
     "implication": 0
    }
   },
@@ -4763,9 +4738,8 @@
    },
    "dataClauseShare": 0.5,
    "firstMove": {
-    "method": 0.5,
-    "background": 0.333,
-    "finding": 0.167
+    "background": 0.5,
+    "method": 0.5
    },
    "lastMove": {
     "background": 0.667,
@@ -4841,10 +4815,9 @@
    },
    "dataClauseShare": 0,
    "firstMove": {
-    "aim": 0.333,
+    "aim": 0.5,
     "background": 0.333,
-    "gap": 0.167,
-    "implication": 0.167
+    "gap": 0.167
    },
    "lastMove": {
     "background": 0.667,
@@ -4921,9 +4894,8 @@
    },
    "dataClauseShare": 0.333,
    "firstMove": {
-    "background": 0.5,
-    "finding": 0.333,
-    "implication": 0.167
+    "background": 0.833,
+    "aim": 0.167
    },
    "lastMove": {
     "implication": 0.667,
@@ -4933,9 +4905,9 @@
    "movePresence": {
     "background": 1,
     "gap": 0.167,
-    "aim": 0.167,
+    "aim": 0.333,
     "method": 0.333,
-    "finding": 0.667,
+    "finding": 0.167,
     "implication": 0.833
    }
   },
@@ -5001,8 +4973,8 @@
    "dataClauseShare": 0.167,
    "firstMove": {
     "background": 0.667,
-    "method": 0.167,
-    "implication": 0.167
+    "finding": 0.167,
+    "method": 0.167
    },
    "lastMove": {
     "background": 0.833,
@@ -5090,7 +5062,7 @@
     "gap": 0.167,
     "aim": 0.333,
     "method": 0,
-    "finding": 0.333,
+    "finding": 0.167,
     "implication": 0.333
    }
   },
@@ -5155,9 +5127,8 @@
    },
    "dataClauseShare": 0.333,
    "firstMove": {
-    "background": 0.667,
-    "aim": 0.167,
-    "finding": 0.167
+    "background": 0.833,
+    "aim": 0.167
    },
    "lastMove": {
     "background": 0.5,
@@ -5312,8 +5283,7 @@
    },
    "dataClauseShare": 0,
    "firstMove": {
-    "background": 0.833,
-    "finding": 0.167
+    "background": 1
    },
    "lastMove": {
     "background": 0.5,
@@ -5325,7 +5295,7 @@
     "gap": 0,
     "aim": 0.333,
     "method": 0.167,
-    "finding": 0.667,
+    "finding": 0.5,
     "implication": 0.167
    }
   },
@@ -5468,9 +5438,8 @@
    },
    "dataClauseShare": 0.667,
    "firstMove": {
-    "background": 0.667,
-    "aim": 0.167,
-    "finding": 0.167
+    "background": 0.833,
+    "aim": 0.167
    },
    "lastMove": {
     "implication": 0.5,
@@ -5626,8 +5595,7 @@
    },
    "dataClauseShare": 0,
    "firstMove": {
-    "background": 0.667,
-    "finding": 0.333
+    "background": 1
    },
    "lastMove": {
     "finding": 0.5,
@@ -5639,7 +5607,7 @@
     "gap": 0,
     "aim": 0.667,
     "method": 0.333,
-    "finding": 0.833,
+    "finding": 0.5,
     "implication": 0.5
    }
   },
@@ -5860,8 +5828,7 @@
    "dataClauseShare": 0,
    "firstMove": {
     "aim": 0.5,
-    "implication": 0.167,
-    "finding": 0.167,
+    "background": 0.333,
     "gap": 0.167
    },
    "lastMove": {
@@ -5871,11 +5838,11 @@
     "finding": 0.167
    },
    "movePresence": {
-    "background": 0.833,
+    "background": 1,
     "gap": 0.5,
     "aim": 0.833,
     "method": 0.667,
-    "finding": 0.667,
+    "finding": 0.5,
     "implication": 0.5
    }
   },
