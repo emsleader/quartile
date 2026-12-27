@@ -33,6 +33,7 @@
 - `corpus_build` topic sets: `topic` with `query`, `issn` or both adds open-access Q1 or Q2 articles on one subject or from chosen journals (Creative Commons copies only, a repository copy first, one copy per paper). `corpus_status` shows each set with its refusals, `corpus_compare` takes the set's name as `field`, and the general Q1 profile stays as it is.
 - Author voice in `compare_style` and `corpus_compare`: "I" and "my" now count like "we" and "our", for single-author papers. Table I, Type I error, World War I, a variable I, initials and quoted speech do not count. **Measured values change**: corpus papers are measured again by `corpus_analyse`.
 - Move detection: abstracts that open with the finding are no longer labelled "background" throughout. Test: `tests/fixtures/abstract-moves.json` (23 invented abstracts) and `tests/phases/phase17-voice-moves-topics.test.js`.
+- Q1 abstract profile counted again with the new voice and move rules (501 abstracts, 2026-12-27): 69% now state a finding (47% before), 10.6% open with one (3.6% before), active author voice median 0.43 (0.40 before). The limits in `rulebook/q1corpus.yaml` follow it; `compare_style` now says so when an abstract states no finding.
 - New test suite `tests/governance/acceptance.test.js` (the ten SWGP acceptance tests) and `tests/helpers/approve.js`.
 
 ## 0.23.0 (2026-12-01) — persistent personal author identity
