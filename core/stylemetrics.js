@@ -42,7 +42,7 @@ const REPORTS = "(?:show|suggest|indicate|reveal|confirm|demonstrate|document|es
 const MOVES = [
   ["finding", new RegExp(`\\b(we (?:also |then |further |therefore )?(find|found|show|showed|document|documented|demonstrate|demonstrated|observe|observed)|(results?|findings?|evidence|estimates?|analys[ie]s|interviews|data) (?:also |further )?(${REPORTS})|this (paper|study|article|research) (finds|shows|documents|demonstrates|reveals|found|showed)|(is|are|was|were) (positively|negatively|inversely) (associated|related|correlated)|significant(ly)?|we report)\\b`, "i")],
   ["gap", /\b(little|limited|scarce|lack of|remains? (unclear|unknown|open|unexplored)|gap|understudied|overlooked|has (not|rarely) been|few studies|however,? (prior|existing|the literature|research))\b/i],
-  ["method", /\b(using|we (use|employ|estimate|compare|match|link|combine|collect|track|follow|draw on|randomi[sz]e|randomi[sz]ed|interviewed|surveyed)|data (come |are |were )?(from|on)|sample of|panel|survey of|difference-in-differences|instrumental|natural experiment|field experiment|regression|interviews?|case stud(y|ies)|meta-analysis|simulation|we model|model)\b/i],
+  ["method", /\b(using|we (use|employ|estimate|compare|match|link|combine|collect|track|follow|draw on|register|registered|pre-?registere?d?|randomi[sz]e|randomi[sz]ed|interviewed|surveyed)|data (come |are |were )?(from|on)|sample of|panel|survey of|difference-in-differences|instrumental|natural experiment|field experiment|regression|interviews?|case stud(y|ies)|meta-analysis|simulation|we model|model)\b/i],
   ["aim", /\b(this (paper|study|article|research)|(aim|purpose|objective) of (this|the|our)|(our|the) (aim|purpose|objective)|we (examine|investigate|study|analy[sz]e|explore|ask|develop|propose|test))\b/i],
   ["implication", /\b(implications?|contribut\w+|policy ?makers?|managers|practitioners|regulators|inform\w*|important for|adds? to (the |our )?(literature|research|debate|understanding))\b/i]
 ];
@@ -73,7 +73,7 @@ const CLAIM = new RegExp([
   `\\b(?:more|less|fewer|higher|lower|larger|smaller|longer|shorter|faster|slower|sooner|later|earlier|stronger|weaker|better|worse|greater)\\b[^.;]{0,90}\\b(?:than|where|when|once|if|among|in|for|before|after)\\b`,
   `\\b(?:more|less) likely to\\b`, `\\bassociated with\\b`, `\\b(?:predicts?|predicted)\\b`,
   `\\b(?:had|has|have) no (?:\\w+ )?(?:effect|influence|impact|association)\\b`, `\\b(?:did|do|does) not (?:differ|change|vary|depend|improve|affect|explain|matter)\\b`,
-  `\\bneither\\b[^.;]{0,60}\\bnor\\b`, `\\b(?:effects?|delay|advantage|gains?|loss(?:es)?|increase|decrease|decline|difference|gap|relationship|association|link|pattern|result) (?:is|are|was|were|holds?|held|disappears?|disappeared|persists?|comes?|came|cluster(?:s|ed)?)\\b`,
+  `\\badd(?:s|ed)? (?:nothing|little|no)\\b`, `\\bneither\\b[^.;]{0,60}\\bnor\\b`, `\\b(?:effects?|delay|advantage|gains?|loss(?:es)?|increase|decrease|decline|difference|gap|relationship|association|link|pattern|result) (?:is|are|was|were|holds?|held|disappears?|disappeared|persists?|comes?|came|cluster(?:s|ed)?)\\b`,
   `\\b${CHANGE}(?:e|es|s|ed|ied|ies|d)?\\b`
 ].join("|"), "i");
 const PAST = /\b(?!(?:need|indeed|speed|exceed|proceed|succeed|embed|unprecedented|based|so-called|related|limited|hundred|sacred|feed|seed|breed)\b)(?:\w{3,}ed|were|was|had|did|rose|fell|grew|lost|kept|spent|made|took|chose|paid|built|left|went|came|gave|sold|won|led)\b/i;
@@ -84,6 +84,42 @@ const PARTICIPLE = /\b(a|an|the|one|two|three|each|every|no|any|some|our|its|the
 // kind of an unlabelled sentence: "measured", "claim" or ""
 const plain = s => MEASURED.test(s) && !/\b(recent years|decades?|literature|previous|prior|studies|account for)\b/i.test(s) ? "measured" : !CONTEXT.test(s) && (CLAIM.test(s) || PAST.test(s.replace(PARTICIPLE, "$1"))) ? "claim" : "";
 const pick = (s, L) => L.includes("implication") && STRICT_IMPL.test(s) ? "implication" : PRIMARY.slice(1).find(k => L.includes(k)) || (L.includes("implication") && SOFT_IMPL.test(s) ? "implication" : "");
+// ---------- the opening sentence ----------
+// On its own, "X reduces Y" can be the paper's result or the motivation, so the opening is read together with the sentence
+// after it. A result is followed by more of the result, or by "To establish this, we ..."; a motivation is followed by a
+// contrast, a question, or the sentence that says what the paper does. When in doubt the opening stays background, because
+// most papers open with background. Measured on published abstracts: tests/fixtures/openings-check.json.
+const OWN = /\b(we|our|this (paper|study|article|research|work)|the (results?|findings?|estimates?|analys[ie]s|interviews)|(table|figure) \w+)\b/i;
+const ASKS = /\b(we (?:\w+ ){0,2}(examine|investigate|study|analy[sz]e|explore|ask|develop|propose|test|assess|evaluate|consider)|this (?:paper|study|article|research) (?:\w+ ){0,2}(aims?|seeks?|asks?|examines?|investigates?|explores?|analy[sz]es|studies|assesses|evaluates|addresses))\b/i;
+const TELLS = /\b(finds?|found|shows?|showed|shown|documents?|documented|demonstrates?|demonstrated|reveals?|revealed|observed?|provides? (?:\w+ ){0,3}evidence that|reports? that)\b/i;
+const OTHERS = /\b(evidence|research|studies|theor\w+|literature|view|wisdom|models?|scholars|observers|critics|proponents|empirical(?:ly)?|hypothes[ei]s) (?:\w+ ){0,4}(suggests?|documents?|finds?|shows?|shown|predicts?|argues?|believes?|provides?|highlights?|emphasi[sz]es?|holds?|that)\b|^(?:in \d{4}|on \w+ \d|since|during|after \d|there (?:is|are|has|have)|many|most|several|some|in (?:many|most|recent|the (?:past|last|race)))\b|\b(?:said|believed|thought|argued|known|considered|described|expected|intended|designed|attempted|aims?|supposed) (?:to|that|as)\b|\b(?:is|are) (?:an? |the )?(?:\w+ )?(?:question|problem|challenge|threat|puzzle|concern|part|source|determinant|driver|issue|controversial|important|essential|crucial|widespread|difficult|needed)\b|\bhas (?:halved|doubled|tripled)\b|\bincreas(?:ed|ing) (?:from|concern)\b|\b(?:tend|tends) to\b|\b(?:than in the past|ago|ambiguous|inconclusive|mixed|potential|could (?:be|have|also|affect|help|lead|result)|requiring)\b|\btake\w* (?:significant |a long )?time\b|\b(?:tracked|introduced|passed|enacted|adopted|launched|instituted|signed)\b/i;
+const TURNS = /^(?:however|yet|but|while|although|though|despite|nevertheless|still|whereas|accordingly|recently|in \d{4}|for (?:example|instance)|motivated by|given this)\b|\?["\u201d)]?$|\b(?:little is known|unclear|unknown|puzzl\w+|limited evidence|understudied|overlooked)\b/i;
+const BACKS = /\b(?:test|demonstrate|establish|show|verify|confirm|document|check|identify|isolate) (?:this|that this|these|it)\b|^(?:to (?:establish|demonstrate|verify|confirm) |this (?:result|finding|effect|difference|pattern|relation(?:ship)?|gap|advantage|divergence)\b|these (?:results|findings|effects|differences|patterns)\b|the (?:\w+[- ]?){0,2}(?:effects?|difference|result|mechanism|impact|relation(?:ship)?|pattern|gap|gains?|losses) \b|we also (?:find|show|document)|empirically\b|on average\b|they (?:also|are|do|have)\b)|\b(?:this|the) (?:result|finding)\b/i;
+const STARTS = /\b(?:we|this (?:paper|study|article|research)|in this (?:paper|study|article)|the (?:aim|purpose|objective))\b/i;
+// verbs and forms in which a general statement of a result is put: "X shapes Y", "X is largest when", "X can reduce Y"
+const STATES = /\b(?:influences?|affects?|shapes?|drives?|generates?|determines?|responds? to|modif(?:y|ies)|predicts?|causes?|leads? to|depends? on|varies with|matters? for|would face|is (?:substantially|largely|mostly|entirely|partly) \w+ed|(?:is|are) \w+est (?:when|where|among|for|in))\b/i;
+const SOFTENER = /\b(?:can|often)\b/gi; // these words alone do not make an opening background
+const settled = s => !CONTEXT.test(s.replace(SOFTENER, " "));
+const MORE = /\b\w+ (?:(?:and|or) \w+ )?(?:substantially |significantly |much |far )?(?:more|less|fewer|higher|lower|larger|smaller|longer|shorter|sooner|later|earlier) (?:\w+|than|when|once)\b/i;
+const says = s => MEASURED.test(s) || CLAIM.test(s) || MOVES[0][1].test(s) || STATES.test(s) || MORE.test(s);
+const readsOn = s => BACKS.test(s) || (!TURNS.test(s) && !STARTS.test(s) && !OTHERS.test(s) && settled(s) && says(s));
+// the sentences share a subject: a word of six letters or more, compared by its first six
+const stems = s => new Set((s.toLowerCase().match(/[a-z]{6,}/g) || []).map(w => w.slice(0, 6)));
+const sameSubject = (a, b) => { const A = stems(a); return [...stems(b)].some(w => A.has(w)); };
+// a finished event told in the past tense, with no date and nobody else named as its source
+const EVENT = s => PAST.test(s.replace(PARTICIPLE, "$1")) && !/\b(?:19|20)\d\d\b|\b(?:has|have|had)\b/.test(s) && (MEASURED.test(s) || CLAIM.test(s) || /\b\d[\d,]* (?:percent|per cent)\b|\b(?:once|only)\b/i.test(s));
+// "finding" when the opening gives the paper's own result, "" when it does not
+function opening(S) {
+  const [s, next, third = ""] = S;
+  if (OWN.test(s)) return (ASKS.test(s) && !TELLS.test(s)) || !(TELLS.test(s) || MOVES[0][1].test(s)) ? "" : "finding";
+  if (!next || OTHERS.test(s) || /\?["\u201d)]?$/.test(s)) return "";
+  if (BACKS.test(next)) return settled(s) || MEASURED.test(s) ? "finding" : "";
+  if (!settled(s) || TURNS.test(next)) return "";
+  if (EVENT(s) && !ASKS.test(next)) return "finding";
+  if (!says(s)) return "";
+  if (STARTS.test(next)) return TELLS.test(next) && sameSubject(s, next) ? "finding" : "";
+  return readsOn(next) && (MEASURED.test(next) || !(ASKS.test(third) && !TELLS.test(third) && !BACKS.test(third))) ? "finding" : "";
+}
 // Labels and the main move of every sentence of a passage, read in order.
 function movesOf(sentences) {
   const S = sentences.map(asWe), L = S.map(labels), kind = S.map(plain);
@@ -91,13 +127,23 @@ function movesOf(sentences) {
     if (kind[i] === "measured" && !L[i].includes("finding") && !L[i].includes("method") && !(L[i].includes("implication") && STRICT_IMPL.test(s))) L[i] = ["finding", ...L[i].filter(k => k !== "gap")];
     return L[i].length ? pick(s, L[i]) : "";
   });
-  if (S.length > 1) main.forEach((m, i) => {
-    if (kind[i] !== "claim" || (m && m !== "gap") || (m === "gap" && !CLAIM.test(S[i]))) return;
-    for (let j = i + 1; j < S.length; j++) { if (main[j] === "finding") break; if (main[j] === "gap" && kind[j] !== "claim" || MOTIVE.test(S[j])) return; }
-    // a claim directly after background, with no result, aim or method before it, still belongs to the background
-    if (i && !main.slice(0, i).some(x => x && x !== "gap" && x !== "background")) return;
-    main[i] = "finding"; L[i] = ["finding", ...L[i]];
-  });
+  if (S.length > 1) {
+    const first = opening(S);
+    if (first) { main[0] = first; if (!L[0].includes(first)) L[0] = [first, ...L[0]]; }
+    else if (main[0] === "finding" || main[0] === "implication") {
+      L[0] = L[0].filter(k => k !== "finding" && k !== "implication");
+      main[0] = OWN.test(S[0]) || ASKS.test(S[0]) ? pick(S[0], L[0]) || "aim" : L[0].includes("gap") ? "gap" : "background";
+    }
+    for (let i = 1; i < S.length; i++) {
+      const before = main.slice(0, i).filter(x => x && x !== "gap" && x !== "background").length;
+      // no result of the paper can come before the paper has spoken: a claim or somebody else's evidence there is background
+      if (!before && main[i] === "finding" && !OWN.test(S[i]) && kind[i] !== "measured") { L[i] = L[i].filter(k => k !== "finding"); main[i] = L[i].includes("gap") ? "gap" : ""; continue; }
+      if (!before || kind[i] !== "claim" || (main[i] && main[i] !== "gap") || (main[i] === "gap" && !CLAIM.test(S[i]))) continue;
+      let later = false;
+      for (let j = i + 1; j < S.length; j++) { if (main[j] === "finding") break; if ((main[j] === "gap" && kind[j] !== "claim") || MOTIVE.test(S[j])) { later = true; break; } }
+      if (!later || main[0] === "finding") { main[i] = "finding"; L[i] = ["finding", ...L[i]]; }
+    }
+  }
   return { main: main.map(m => m || "background"), labels: L };
 }
 function measure(text) {
@@ -151,6 +197,6 @@ function compare(text, profile) {
     note: "Distance = share of measures outside the middle 50% of the Q1 profile. It describes style, not quality, and cannot fix a weak contribution." };
 }
 // Raise this when a measure is counted differently: saved measurements of corpus papers are then taken again.
-const VERSION = 2;
+const VERSION = 3;
 export { measure, summarise, compare, METRICS, LABEL, VERSION };
 export default { measure, summarise, compare, METRICS, LABEL, VERSION };

@@ -108,6 +108,44 @@
   {"id": "ho-context-3", "group": "held_out", "sentences": [
    ["Crowdfunding attracts founders who would not approach a bank.", "background"],
    ["The literature has focused on the amount raised.", "background"],
-   ["Our aim is to explain what happens after the campaign.", "aim"]]}
- ]
+   ["Our aim is to explain what happens after the campaign.", "aim"]]},
+  {
+    "id": "ff-more-often",
+    "group": "finding_first_2",
+    "sentences": [
+      ["Shops above a set debt level close far more often than shops below it.", "finding"],
+      ["I test this level on 900 retailers with monthly accounts.", "aim|method"],
+      ["I register the test before the analysis.", "method"],
+      ["The new score adds nothing clear beyond the old one.", "finding"],
+      ["The results suggest that a level fixed in advance can rank warnings.", "finding|implication"]
+    ]
+  },
+  {
+    "id": "ff-more-of",
+    "group": "finding_first_2",
+    "sentences": [
+      ["Stores with older managers hold more cash.", "finding"],
+      ["These stores also open fewer outlets in the following year.", "finding"],
+      ["We use the accounts of 1,900 retail chains.", "method"]
+    ]
+  },
+  {
+    "id": "cf-we-show",
+    "group": "context_first_2",
+    "sentences": [
+      ["Stricter rules are needed to protect tenants, but landlords find it difficult to plan for them.", "background"],
+      ["We show that uncertain rules raise the price of insurance.", "finding"],
+      ["The price rises more for small landlords than for large ones.", "finding"]
+    ]
+  },
+  {
+    "id": "cf-dated-event",
+    "group": "context_first_2",
+    "sentences": [
+      ["In 2011, the region cut the fee for new permits by 40 percent.", "background"],
+      ["Using permit records, we find that small builders applied sooner.", "finding|method"],
+      ["Large builders did not change their plans.", "finding"]
+    ]
+  }
+]
 }
