@@ -3,30 +3,114 @@
 const HEDGE = /\b(may|might|could|suggests?|appears?|seems?|likely|possibly|potentially|consistent with|is associated with|are associated with|tend(s)? to|indicat(e|es|ing))\b/gi;
 const CAUSAL = /\b(causes?|caused|leads? to|led to|drives?|driven by|results? in|determines?|impacts? on|effect of)\b/gi;
 const STOCK = /\b(delve|crucial|pivotal|landscape|underscores?|showcases?|tapestry|testament|multifaceted|notably|furthermore|moreover|additionally|comprehensive|leverage|foster|navigate|realm|holistic|seamless|meticulous|vibrant|interplay|nuanced|paramount)\b/gi;
+// ---------- the author's voice: "we", "our", and a single author's "I", "my" ----------
+// A capital I is also a roman numeral (Table I, Type I error, World War I), an initial (Smith, I.), a variable
+// (investment I, Moran's I) or a stray letter, and in interview papers it is somebody else speaking. It counts as
+// the author only before a lower-case word that can follow the pronoun, outside quotation marks.
+const LABELLED = "tables?|figures?|figs?|panels?|parts?|types?|phases?|stages?|sections?|chapters?|volumes?|vols?|books?|titles?|articles?|appendi(?:x|ces)|studies|study|experiments?|models?|equations?|eqs?|hypothes[ei]s|propositions?|class(?:es)?|tiers?|levels?|grades?|groups?|categor(?:y|ies)|waves?|rounds?|steps?|cases?|schedules?|annex(?:es)?|exhibits?|columns?|regimes?|regions?|zones?|quadrants?|clusters?|scenarios?|pillars?|factors?|variables?|parameters?|indexe?s?|matri(?:x|ces)|vectors?|sets?|companies|company|firms?|investment|income";
+const LABEL_BEFORE = new RegExp(`\\b(${LABELLED})\\s*$`, "i");
+const NEVER_BEFORE = /(?:\b(?:Basel|Solvency|MiFID|Axis|War|Moran|Elizabeth|Charles|James|Napoleon|Francis|Leopold|Nicholas|Alexander|let|denoted?(?: by| as)?|the|an?)|['\u2019]s|[=+*/<>\u2264\u2265(\u2013-])\s*$/i;
+// "the model I estimate", "every region I observe": a relative clause, not Model I or Region I
+const AUTHOR_VERB = /^(?:observed?|use|used|study|studied|examined?|estimated?|described?|defined?|call|called|report|reported|showed|show|present|presented|build|built|test|tested|compared?|proposed?|develop|developed|consider|considered|read|find|found|have|had|do|did|am|was|can|could|would|will|cannot|collect|collected|analy[sz]ed?|focus|discuss|discussed|draw|drew|follow|followed|identify|identified|include|included|exclude|excluded|expect|expected|obtain|obtained|run|ran|rely|relied|visit|visited|interviewed|coded?|matched?|constructed?|drop|dropped|keep|kept|track|tracked|regress|regressed|measured?|rank|ranked|sort|sorted|split|restrict|restricted|ask|asked|take|took|add|added|control|controlled|replaced?|plot|plotted|pool|pooled|cover|covered|adopt|adopted)$/;
+const AFTER = "(?:therefore|however|too|thus|then|also|instead|finally|in turn|in contrast|for example)";
+const NOT_PRONOUN = /^(?:errors?|and|or|of|in|on|for|to|with|by|at|from|as|per|than|versus|vs|between|into|over|under|is|are|be|has|equal|squared|statistics?|trials?|respondents|schools|index|values?|firms?|regions?|countries|patients|respondents|think|guess|mean|feel|like|love|hate|want|wanted|remember|got|said|told|went|knew|thought|felt)$/;
+const S_WORDS = /^(?:was|thus|always|perhaps|sometimes|besides|afterwards|focus|discuss|assess|address|stress|express|process|pass|guess|nevertheless|nonetheless|regress|bypass|cross|access|witness|press|canvass)$/;
+const MY_OTHERS = /^(?:father|mother|parents?|husband|wife|sons?|daughters?|brothers?|sisters?|family|kids|children|boss|job|life|friends?|colleagues?|team|manager|company|business|shop)$/;
+// Speech inside curly or straight double quotation marks is cut out sentence by sentence; an opening mark stays open for
+// at most six sentences, so that one missing closing mark cannot hide the rest of a section.
+function outsideQuotes(S) {
+  let open = 0;
+  return S.map(s => {
+    let out = s;
+    if (open) { const end = out.search(/[\u201d]/); if (end < 0) { open = open >= 6 ? 0 : open + 1; if (open) return ""; } else { out = out.slice(end + 1); open = 0; } }
+    out = out.replace(/\u201c[^\u201d]*\u201d/g, " ").replace(/"[^"]*"/g, " ");
+    const start = out.indexOf("\u201c"); if (start >= 0) { out = out.slice(0, start); open = 1; }
+    return out;
+  });
+}
+const PRONOUN = new RegExp(`(^|[^\\p{L}\\p{N}_.&])I(?=(?:,? ${AFTER},?)? ([a-z][a-z-]*))`, "gu");
+const isLabel = (before, next) => { if (NEVER_BEFORE.test(before)) return true; const m = before.match(LABEL_BEFORE); return !!m && !(/^[a-z]/.test(m[1]) && AUTHOR_VERB.test(next)); };
+const isPronoun = (before, next) => !isLabel(before, next) && !NOT_PRONOUN.test(next) && (!/s$/.test(next) || S_WORDS.test(next));
+// The sentence with the author's "I" and "my" written as "we" and "our", so that one set of patterns reads both.
+const asWe = s => s
+  .replace(PRONOUN, (m, lead, next, at) => isPronoun(s.slice(0, at + lead.length), next) ? lead + "we" : m)
+  .replace(/\b([Mm])y (?=([a-z][a-z-]*))/g, (m, c, next) => MY_OTHERS.test(next) ? m : (c === "M" ? "Our " : "our "));
+const speaks = (s, outside) => /\b(we|our)\b/i.test(s) || /\b(we|our)\b/i.test(asWe(outside));
+
+// ---------- rhetorical moves ----------
+const REPORTS = "(?:show|suggest|indicate|reveal|confirm|demonstrate|document|establish)(?:s|ed)?|showed|shown|found|finds?";
 const MOVES = [
-  ["finding", /\b(we (find|show|document|demonstrate|observe)|(results?|findings|evidence|estimates|analysis) (show|shows|suggest|suggests|indicate|indicates|reveal|reveals|confirm|confirms)|is (positively|negatively) (associated|related)|significant(ly)?|we report)\b/i],
+  ["finding", new RegExp(`\\b(we (?:also |then |further |therefore )?(find|found|show|showed|document|documented|demonstrate|demonstrated|observe|observed)|(results?|findings?|evidence|estimates?|analys[ie]s|interviews|data) (?:also |further )?(${REPORTS})|this (paper|study|article|research) (finds|shows|documents|demonstrates|reveals|found|showed)|(is|are|was|were) (positively|negatively|inversely) (associated|related|correlated)|significant(ly)?|we report)\\b`, "i")],
   ["gap", /\b(little|limited|scarce|lack of|remains? (unclear|unknown|open|unexplored)|gap|understudied|overlooked|has (not|rarely) been|few studies|however,? (prior|existing|the literature|research))\b/i],
-  ["method", /\b(using|we use|we employ|we estimate|data (from|on)|sample of|panel|survey of|difference-in-differences|instrumental|natural experiment|regression|interviews?|case stud(y|ies)|meta-analysis|simulation|we model|model)\b/i],
-  ["aim", /\b(this (paper|study|article|research)|we (examine|investigate|study|analy[sz]e|explore|ask|develop|propose|test))\b/i],
-  ["implication", /\b(implications?|contribut\w+|policy ?makers?|managers|practitioners|regulators|inform\w*|important for)\b/i]
+  ["method", /\b(using|we (use|employ|estimate|compare|match|link|combine|collect|track|follow|draw on|randomi[sz]e|randomi[sz]ed|interviewed|surveyed)|data (come |are |were )?(from|on)|sample of|panel|survey of|difference-in-differences|instrumental|natural experiment|field experiment|regression|interviews?|case stud(y|ies)|meta-analysis|simulation|we model|model)\b/i],
+  ["aim", /\b(this (paper|study|article|research)|(aim|purpose|objective) of (this|the|our)|(our|the) (aim|purpose|objective)|we (examine|investigate|study|analy[sz]e|explore|ask|develop|propose|test))\b/i],
+  ["implication", /\b(implications?|contribut\w+|policy ?makers?|managers|practitioners|regulators|inform\w*|important for|adds? to (the |our )?(literature|research|debate|understanding))\b/i]
 ];
 const PRIMARY = ["implication", "finding", "gap", "method", "aim"];
-const STRICT_IMPL = /\b(implications?|policy ?makers?|managers|practitioners|regulators)\b/i;
+// "managers" and "regulators" are often the people studied, so on their own they do not make a sentence an implication.
+const SOFT_IMPL = /\b(contribut\w+|informs?|informed|informative|adds? to)\b/i;
+const STRICT_IMPL = /\b(implications?|policy ?makers?|practitioners)\b|\b(managers|regulators|boards|lenders|owners)\b[^.;]{0,40}\b(should|can|need to|may wish|benefit)\b|\b(for|to|help|helps|guide|guides|inform|informs|offers?|gives?|advise) (?:\w+ ){0,2}(managers|regulators)\b|\bshould\b/i;
 const sentencesOf = t => String(t).replace(/\s+/g, " ").split(/(?<=[.!?])\s+(?=[A-Z0-9“"(])/).map(s => s.trim()).filter(s => s.split(/\s+/).length > 3);
 const wordsOf = t => String(t).match(/[\p{L}\p{N}'’-]+/gu) || [];
 const labels = s => MOVES.filter(([, re]) => re.test(s)).map(([k]) => k);
-const move = s => { const L = labels(s); if (!L.length) return "background"; if (L.includes("implication") && STRICT_IMPL.test(s)) return "implication"; return PRIMARY.slice(1).find(k => L.includes(k)) || L[0]; };
+// A result stated plainly, without "we find" or "results show". Two strengths:
+// MEASURED carries its own size (percentage points, an odds ratio, a share of a counted sample) and is a finding anywhere.
+// CLAIM is a comparison, a change or a past outcome. The same words can open a paper as motivation ("Digital tools reduce
+// the cost of reporting. This study investigates whether ..."), so a claim is a finding only when no aim or gap follows
+// before the first other result.
+const NUM = "(?:\\d[\\d,.]*|one|two|three|four|five|six|seven|eight|nine|ten|half|twice)";
+const PCT = "(?:percent|per cent|%|percentage points?|points?|pp|basis points)";
+const MEASURED = new RegExp([
+  `\\b${NUM}[ -]?(?:percentage points?|pp|points|basis points)\\b`,
+  `\\b(?:odds|hazard|risk|incidence) ratio`, `\\bconfidence interval`, `\\bp ?[<=] ?0?\\.\\d`,
+  `${NUM} ?(?:percent|per cent|%) (?:more|less|fewer|higher|lower|larger|smaller|longer|shorter|faster|slower)\\b`,
+  `${NUM} ?(?:percent|per cent|%) of (?:the |all |our )?\\d[\\d,]*\\b`, `\\b(?:only |just )?\\d+ of (?:the )?\\d+\\b`,
+  `\\b(?:median|mean|average|share|bound|estimate|effect|difference|coefficient|elasticity)\\b[^.;]{0,60}\\b(?:is|was|are|were|equals?|reach(?:es|ed)) (?:only |about |at least |almost |nearly )?${NUM} ?${PCT}`,
+  `\\b(?:${NUM}) times (?:more|less|as|higher|larger)\\b`, `\\btwice as\\b`
+].join("|"), "i");
+const CHANGE = "(?:increas|rais|reduc|lower|rais|improv|weaken|strengthen|boost|cut|shorten|lengthen|slow|speed|delay|shrink|widen|narrow|amplif|dampen|mitigat|moderat|crowd|depress|worsen|erod|limit|rise|fall|rose|fell|drop|declin|grow|grew|gain|los|lost|spend|spent|earn|earned|disappear|persist|vanish|recover|cluster|bring|brought)";
+const CLAIM = new RegExp([
+  `\\b(?:more|less|fewer|higher|lower|larger|smaller|longer|shorter|faster|slower|sooner|later|earlier|stronger|weaker|better|worse|greater)\\b[^.;]{0,90}\\b(?:than|where|when|once|if|among|in|for|before|after)\\b`,
+  `\\b(?:more|less) likely to\\b`, `\\bassociated with\\b`, `\\b(?:predicts?|predicted)\\b`,
+  `\\b(?:had|has|have) no (?:\\w+ )?(?:effect|influence|impact|association)\\b`, `\\b(?:did|do|does) not (?:differ|change|vary|depend|improve|affect|explain|matter)\\b`,
+  `\\bneither\\b[^.;]{0,60}\\bnor\\b`, `\\b(?:effects?|delay|advantage|gains?|loss(?:es)?|increase|decrease|decline|difference|gap|relationship|association|link|pattern|result) (?:is|are|was|were|holds?|held|disappears?|disappeared|persists?|comes?|came|cluster(?:s|ed)?)\\b`,
+  `\\b${CHANGE}(?:e|es|s|ed|ied|ies|d)?\\b`
+].join("|"), "i");
+const PAST = /\b(?!(?:need|indeed|speed|exceed|proceed|succeed|embed|unprecedented|based|so-called|related|limited|hundred|sacred|feed|seed|breed)\b)(?:\w{3,}ed|were|was|had|did|rose|fell|grew|lost|kept|spent|made|took|chose|paid|built|left|went|came|gave|sold|won|led)\b/i;
+const CONTEXT = /\b(recent(ly)?|recent years|decades?|century|increasingly|growing (attention|interest|body)|continues? to|(has|have) (become|been|received|attracted|focused|responded|grown|emerged|changed)|plays? an? |account for (?:about |around |over |more than |some )?\d+ ?(?:%|percent|per cent) of (?:all|global|total|employment|jobs|firms)|literature|theor(y|ies|ists?)|scholars|researchers|debate[ds]?|previous|prior|existing|earlier (studies|work|research)|studies|traditionally|typically|usually|often|widely|commonly|generally|is important|are important|(is|are) (an? )?(central|key|critical|essential|vital|common|major)|whether|how|why|may|might|can|should|must|would|will|need(s)? to|global(ly)?|worldwide|governments?|pandemic|since (the )?(19|20)\d\d|\((?:[A-Z][^()]*,? )?(19|20)\d\d\))\b/i;
+const MOTIVE = /\b(this (paper|study|article|research) (aims?|seeks?|asks?|examines?|investigates?|explores?|analy[sz]es|studies|addresses|reviews?|proposes|develops)|in this (paper|study|article)|(aim|purpose|objective) of|(our|the) (aim|purpose|objective)|we (ask|investigate|explore|aim|seek|test|develop|propose|address)|whether)\b/i;
+// "one added table", "the registered test": a participle before a noun is not a past-tense result
+const PARTICIPLE = /\b(a|an|the|one|two|three|each|every|no|any|some|our|its|their)\s+\w+ed\b/gi;
+// kind of an unlabelled sentence: "measured", "claim" or ""
+const plain = s => MEASURED.test(s) && !/\b(recent years|decades?|literature|previous|prior|studies|account for)\b/i.test(s) ? "measured" : !CONTEXT.test(s) && (CLAIM.test(s) || PAST.test(s.replace(PARTICIPLE, "$1"))) ? "claim" : "";
+const pick = (s, L) => L.includes("implication") && STRICT_IMPL.test(s) ? "implication" : PRIMARY.slice(1).find(k => L.includes(k)) || (L.includes("implication") && SOFT_IMPL.test(s) ? "implication" : "");
+// Labels and the main move of every sentence of a passage, read in order.
+function movesOf(sentences) {
+  const S = sentences.map(asWe), L = S.map(labels), kind = S.map(plain);
+  const main = S.map((s, i) => {
+    if (kind[i] === "measured" && !L[i].includes("finding") && !L[i].includes("method") && !(L[i].includes("implication") && STRICT_IMPL.test(s))) L[i] = ["finding", ...L[i].filter(k => k !== "gap")];
+    return L[i].length ? pick(s, L[i]) : "";
+  });
+  if (S.length > 1) main.forEach((m, i) => {
+    if (kind[i] !== "claim" || (m && m !== "gap") || (m === "gap" && !CLAIM.test(S[i]))) return;
+    for (let j = i + 1; j < S.length; j++) { if (main[j] === "finding") break; if (main[j] === "gap" && kind[j] !== "claim" || MOTIVE.test(S[j])) return; }
+    // a claim directly after background, with no result, aim or method before it, still belongs to the background
+    if (i && !main.slice(0, i).some(x => x && x !== "gap" && x !== "background")) return;
+    main[i] = "finding"; L[i] = ["finding", ...L[i]];
+  });
+  return { main: main.map(m => m || "background"), labels: L };
+}
 function measure(text) {
   const S = sentencesOf(text), W = wordsOf(text), n = Math.max(W.length, 1);
   const lens = S.map(s => wordsOf(s).length), mean = lens.reduce((a, b) => a + b, 0) / Math.max(lens.length, 1);
   const sd = Math.sqrt(lens.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(lens.length, 1));
   const cnt = re => (String(text).match(re) || []).length;
   const nums = (String(text).match(/\b\d[\d,.]*%?/g) || []).filter(x => !/^(19|20)\d{2}$/.test(x)).length;
-  const moves = S.map(move), present = [...new Set(S.flatMap(labels).concat(moves))];
+  const read = movesOf(S), moves = read.main, present = [...new Set(read.labels.flat().concat(moves))], outside = outsideQuotes(S);
   return {
     words: W.length, sentences: S.length, meanSentence: +mean.toFixed(1), sdSentence: +sd.toFixed(1),
     longSentenceShare: +(lens.filter(l => l > 35).length / Math.max(lens.length, 1)).toFixed(3),
-    weShare: +(S.filter(s => /\b(we|our)\b/i.test(s)).length / Math.max(S.length, 1)).toFixed(3),
+    weShare: +(S.filter((s, i) => speaks(s, outside[i])).length / Math.max(S.length, 1)).toFixed(3),
     passiveShare: +(S.filter(s => /\b(is|are|was|were|been|be|being)\s+(\w+ly\s+)?\w+(ed|en)\b/i.test(s)).length / Math.max(S.length, 1)).toFixed(3),
     hedgesPer100: +(100 * cnt(HEDGE) / n).toFixed(2), causalPer100: +(100 * cnt(CAUSAL) / n).toFixed(2), stockPer1k: +(1000 * cnt(STOCK) / n).toFixed(2),
     numbers: nums, dataClause: /\b\d[\d,]*\s+(?:[a-z-]+\s+){0,2}(firms|companies|enterprises|establishments|smes|observations|respondents|countries|banks|households|firm-years|employees|managers|cases)\b|\bn\s*=\s*\d/i.test(text) ? 1 : 0,
@@ -34,11 +118,11 @@ function measure(text) {
   };
 }
 const METRICS = ["words", "sentences", "meanSentence", "sdSentence", "longSentenceShare", "weShare", "passiveShare", "hedgesPer100", "causalPer100", "stockPer1k", "numbers"];
-const LABEL = { words: "Abstract length (words)", sentences: "Sentences", meanSentence: "Mean sentence length", sdSentence: "Sentence-length variety", longSentenceShare: "Share of sentences over 35 words", weShare: "Sentences in active 'we' voice", passiveShare: "Passive sentences", hedgesPer100: "Hedges per 100 words", causalPer100: "Causal verbs per 100 words", stockPer1k: "AI-style stock words per 1,000", numbers: "Numbers reported" };
+const LABEL = { words: "Abstract length (words)", sentences: "Sentences", meanSentence: "Mean sentence length", sdSentence: "Sentence-length variety", longSentenceShare: "Share of sentences over 35 words", weShare: "Sentences in active 'we' or 'I' voice", passiveShare: "Passive sentences", hedgesPer100: "Hedges per 100 words", causalPer100: "Causal verbs per 100 words", stockPer1k: "AI-style stock words per 1,000", numbers: "Numbers reported" };
 const FIX = {
   words: ["Shorten the abstract to the profile range; cut background sentences first.", "Add the missing elements (data, main number, implication) rather than padding."],
   meanSentence: ["Split long sentences; Q1 abstracts average shorter sentences.", "Combine very short sentences that repeat one idea."],
-  longSentenceShare: ["Split sentences over 35 words.", ""], weShare: ["Vary the subject; not every sentence needs 'we'.", "State what you did and found in active voice ('We find...')."],
+  longSentenceShare: ["Split sentences over 35 words.", ""], weShare: ["Vary the subject; not every sentence needs 'we' or 'I'.", "State what you did and found in active voice ('We find...', or 'I find...' in a single-author paper)."],
   passiveShare: ["Replace passive constructions with active ones where the actor matters.", ""], hedgesPer100: ["Remove hedges the design does not require.", "Hedge claims the design cannot support."],
   causalPer100: ["Check causal verbs: use 'is associated with' unless the design identifies causation.", ""], stockPer1k: ["Remove stock words (crucial, notably, moreover...).", ""],
   numbers: ["Keep only the one or two numbers that carry the finding.", "Report one or two key numbers from the results."], sentences: ["Reduce the number of sentences.", "Develop the abstract to the usual structure."], sdSentence: ["", "Vary sentence length a little more."]
@@ -66,5 +150,7 @@ function compare(text, profile) {
   return { measured: x, distance: +(100 * outside).toFixed(0), withinProfile: METRICS.length - gaps.length, metricsChecked: METRICS.length, largestGaps: gaps.slice(0, 3), allGaps: gaps, moveNotes, profileN: profile.n,
     note: "Distance = share of measures outside the middle 50% of the Q1 profile. It describes style, not quality, and cannot fix a weak contribution." };
 }
-export { measure, summarise, compare, METRICS, LABEL };
-export default { measure, summarise, compare, METRICS, LABEL };
+// Raise this when a measure is counted differently: saved measurements of corpus papers are then taken again.
+const VERSION = 2;
+export { measure, summarise, compare, METRICS, LABEL, VERSION };
+export default { measure, summarise, compare, METRICS, LABEL, VERSION };

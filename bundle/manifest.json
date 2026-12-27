@@ -75,7 +75,7 @@
     },
     {
       "name": "compare_style",
-      "description": "Measures the manuscript's abstract (length, sentence length and variety, active 'we' voice, passive voice, hedging, causal verbs, stock words, numbers, sample-size clause, rhetorical moves) and compares it with Quarti..."
+      "description": "Measures the manuscript's abstract (length, sentence length and variety, active 'we' or 'I' voice, passive voice, hedging, causal verbs, stock words, numbers, sample-size clause, rhetorical moves) and compares it with Quarti..."
     },
     {
       "name": "corpus_status",

@@ -12,6 +12,8 @@ services:
     envVars:
       - key: QUARTILE_CORPUS_DIR
         value: /data/corpus
+      - key: QUARTILE_HOME   # feedback, library and paper records, kept on the same disk
+        value: /data/corpus/.quartile
       - key: QUARTILE_SECRET
         generateValue: true
       - key: OPENALEX_API_KEY   # free key from openalex.org/settings/api (required by OpenAlex since February 2026)

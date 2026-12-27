@@ -29,6 +29,10 @@
   - `decision_draft`, `decision_record` and `decision_list`: decision packages whose outcome is recorded only through the author approval gate.
   - Paper-specific material (sources, gates, formal core, journal) stays in private profiles and is not part of the repository.
 - Online corpus storage: the server keeps the full-text corpus on a persistent disk (`QUARTILE_CORPUS_DIR=/data/corpus`), reads each file in a separate process, saves progress after every paper and continues after a restart. The Docker image makes the folder writable for the `node` user and now includes the screening page. Test: `tests/corpus-recovery.mjs`.
+- Online memory: the server keeps Quartile's own records (feedback, library, papers) on the same persistent disk (`QUARTILE_HOME=/data/corpus/.quartile`), so they survive restarts and new versions. The folder is hidden from the corpus: it is never read as a paper.
+- `corpus_build` topic sets: `topic` with `query`, `issn` or both adds open-access Q1 or Q2 articles on one subject or from chosen journals (Creative Commons copies only, a repository copy first, one copy per paper). `corpus_status` shows each set with its refusals, `corpus_compare` takes the set's name as `field`, and the general Q1 profile stays as it is.
+- Author voice in `compare_style` and `corpus_compare`: "I" and "my" now count like "we" and "our", for single-author papers. Table I, Type I error, World War I, a variable I, initials and quoted speech do not count. **Measured values change**: corpus papers are measured again by `corpus_analyse`.
+- Move detection: abstracts that open with the finding are no longer labelled "background" throughout. Test: `tests/fixtures/abstract-moves.json` (23 invented abstracts) and `tests/phases/phase17-voice-moves-topics.test.js`.
 - New test suite `tests/governance/acceptance.test.js` (the ten SWGP acceptance tests) and `tests/helpers/approve.js`.
 
 ## 0.23.0 (2026-12-01) — persistent personal author identity

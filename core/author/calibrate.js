@@ -41,7 +41,7 @@ export function measure(texts, lang = "en") {
   };
   if (lang === "en") {
     const vp = voiceProfile(texts);
-    Object.assign(out, { first_person: { I_per_sentence: +(sents.filter(s => /\b(I|my|me)\b/.test(s)).length / (lens.length || 1)).toFixed(3), we_per_sentence: +(sents.filter(s => /\b(we|our|us)\b/i.test(s)).length / (lens.length || 1)).toFixed(3) },
+    Object.assign(out, { first_person: { I_per_sentence: +(sents.filter(s => /\b(I|my|me)\b/.test(s)).length / (lens.length || 1)).toFixed(3), we_per_sentence: +(sents.filter(s => /\b(we|our|us)\b/i.test(s)).length / (lens.length || 1)).toFixed(3), author_per_sentence: +(sents.filter(s => /\b(I|my|we|our)\b/.test(s) || /\b(we|our)\b/i.test(s)).length / (lens.length || 1)).toFixed(3) },
       passive_share: vp.passive_share, preferred_verbs: vp.preferred_verbs, characteristic_phrases: (vp.terms || []).slice(0, 15),
       example_types: { for_example: (low.match(/\bfor example\b|\bfor instance\b|\be\.g\./g) || []).length, constructed: (low.match(/\b(constructed|invented|hypothetical|illustrat\w+)\b/g) || []).length } });
   }
@@ -70,7 +70,7 @@ export function calibrate(samples, labels) {
     if (trainDocCount < MINIMUM.train_documents || b.sentences < MINIMUM.train_sentences) { insufficient[k] = { status: "insufficient_data", train_documents: trainDocCount, train_sentences: b.sentences, minimum: MINIMUM }; continue; }
     const perDoc = [...new Set(train.map(s => s.source_document))].map(d => ({ document: sha(d).slice(0, 12), m: measure(train.filter(s => s.source_document === d).map(s => s.text), lang) }));
     baselines[k] = { ...b, documents: trainDocCount, samples: train.length, held_out_documents: testDocs.size, near_duplicates_moved_to_training: leaked.length, sample_sha256: train.map(s => s.sha256),
-      per_document: perDoc.map(d => ({ document: d.document, mean_sentence_words: d.m.sentence_length.mean, we_per_sentence: d.m.first_person?.we_per_sentence ?? null, passive_share: d.m.passive_share ?? null, paragraph_words: d.m.paragraph_length.p50 })), calibrated: new Date().toISOString().slice(0, 10), status: "observed" };
+      per_document: perDoc.map(d => ({ document: d.document, mean_sentence_words: d.m.sentence_length.mean, we_per_sentence: d.m.first_person?.we_per_sentence ?? null, author_per_sentence: d.m.first_person?.author_per_sentence ?? null, passive_share: d.m.passive_share ?? null, paragraph_words: d.m.paragraph_length.p50 })), calibrated: new Date().toISOString().slice(0, 10), status: "observed" };
     if (test.length) {
       const lens = test.flatMap(s => sentencesOf(s.text, lang)).map(wordCount), t = measure(test.map(s => s.text), lang);
       holdout[k] = { documents: testDocs.size, sentences: lens.length, share_within_p10_p90: +(lens.filter(n => n >= b.sentence_length.p10 && n <= b.sentence_length.p90).length / (lens.length || 1)).toFixed(3), expected_share: 0.8, mean_difference_words: +(t.sentence_length.mean - b.sentence_length.mean).toFixed(1) };

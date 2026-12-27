@@ -1,0 +1,113 @@
+{
+ "note": "Invented abstracts for the move detection. Each sentence carries the move a reader would give it; a|b means that either is right. group finding_first opens with the result; group context_first opens with background, a gap or an aim; group held_out was written before the rules and was not used to write them.",
+ "abstracts": [
+  {"id": "ff-panel", "group": "finding_first", "sentences": [
+   ["Firms that lose their main bank cut investment by 14 percent within two years.", "finding"],
+   ["The effect is twice as large for firms without audited accounts.", "finding"],
+   ["I use loan-level records on 8,200 small manufacturers and the closure of 311 branches.", "method"],
+   ["Employment falls by less, and exports do not change.", "finding"],
+   ["Lenders that close branches should plan the transfer of borrower files.", "implication|background"]]},
+  {"id": "ff-share", "group": "finding_first", "sentences": [
+   ["More than 40 percent of 5,120 approved subsidies were never paid out.", "finding"],
+   ["I match award letters to payment records in three regions.", "method"],
+   ["The unpaid share was 18 points higher where the deadline fell in December.", "finding"],
+   ["Neither firm size nor sector explains the gap between regions.", "finding|gap"]]},
+  {"id": "ff-comparative", "group": "finding_first", "sentences": [
+   ["Family owners wait longer than outside managers before they close a loss-making plant.", "finding"],
+   ["The delay is concentrated among firms in their first generation.", "finding"],
+   ["This paper follows 640 plants from 2004 to 2019.", "aim|method"],
+   ["Plants kept open for family reasons lose more jobs in the end.", "finding"]]},
+  {"id": "ff-null", "group": "finding_first", "sentences": [
+   ["Training vouchers had no effect on sales, profits or survival.", "finding"],
+   ["The confidence interval excludes gains above 3 percent.", "finding"],
+   ["We randomised 1,900 shops in 60 towns and visited them four times.", "method"],
+   ["Owners who used the voucher worked fewer hours and hired relatives.", "finding"]]},
+  {"id": "ff-qualitative", "group": "finding_first", "sentences": [
+   ["Controllers lost authority once site managers could read the same dashboard.", "finding"],
+   ["The change came from access and not from the numbers themselves.", "finding|background"],
+   ["I draw on 47 interviews and eleven months of observation in a hospital group.", "method"],
+   ["The study adds to research on visibility and control.", "aim|implication"]]},
+  {"id": "ff-we-find", "group": "finding_first", "sentences": [
+   ["I find that fee disclosure lowers the price that new buyers pay.", "finding"],
+   ["The price falls by 6 percent in the first year and by 9 percent in the third.", "finding"],
+   ["I examine 2,300 contracts signed before and after the rule.", "aim|method"]]},
+  {"id": "ff-association", "group": "finding_first", "sentences": [
+   ["Longer payment terms are associated with lower supplier survival.", "finding"],
+   ["The odds ratio is 1.7 for suppliers with one large customer.", "finding"],
+   ["Data come from invoices of 12,400 suppliers.", "method"]]},
+  {"id": "ff-more-likely", "group": "finding_first", "sentences": [
+   ["Applicants who receive a written reason are more likely to apply again.", "finding"],
+   ["The increase is 11 percentage points for women and 4 percentage points for men.", "finding"],
+   ["We study 27,000 refusals at two lenders.", "aim|method"]]},
+  {"id": "ff-question-later", "group": "finding_first", "sentences": [
+   ["Half of all restaurant chains in the sample closed more outlets than they opened.", "finding"],
+   ["The closures cluster in the second year after a change of owner.", "finding"],
+   ["Using filings from 2012 to 2022, this paper traces each outlet by address.", "method|aim"],
+   ["Royalty rates did not differ between the two groups.", "finding"]]},
+  {"id": "ho-first-1", "group": "held_out", "sentences": [
+   ["Start-ups with a paying customer raise their first round nine months earlier.", "finding"],
+   ["The advantage disappears once the founder has sold a company before.", "finding"],
+   ["I track 1,450 ventures from registration to first funding.", "method"],
+   ["Grants bring the round forward by only two weeks.", "finding"]]},
+  {"id": "ho-first-2", "group": "held_out", "sentences": [
+   ["Only 12 of 96 merged clinics reached the savings announced to shareholders.", "finding"],
+   ["Clinics that kept two billing systems spent 22 percent more per patient.", "finding"],
+   ["We compare the announcements with audited accounts five years later.", "method"],
+   ["Managers and boards should ask for the integration plan before the vote.", "implication"]]},
+  {"id": "ho-first-3", "group": "held_out", "sentences": [
+   ["Monitoring raises output but reduces the number of suggestions that workers make.", "finding"],
+   ["Both effects are stronger in teams with a new supervisor.", "finding"],
+   ["The evidence is a field experiment in 84 warehouses.", "method|finding"],
+   ["Suggestions recovered after the cameras were removed.", "finding"]]},
+  {"id": "ho-first-4", "group": "held_out", "sentences": [
+   ["Leased machines are replaced two years sooner than owned machines.", "finding"],
+   ["Tax rules account for a third of the difference.", "finding|background"],
+   ["I combine a register of 31,000 machines with firm accounts.", "method"]]},
+  {"id": "cf-literature", "group": "context_first", "sentences": [
+   ["Small firms are important for employment in most economies.", "background"],
+   ["Access to finance has received growing attention over the past two decades.", "background"],
+   ["However, little is known about firms that never apply.", "gap"],
+   ["This paper examines why owners do not apply for a loan.", "aim"],
+   ["Using survey data on 4,000 firms, we show that expected refusal is the main reason.", "finding"]]},
+  {"id": "cf-claim-then-aim", "group": "context_first", "sentences": [
+   ["Digital tools reduce the cost of reporting.", "background"],
+   ["Firms adopt them faster than regulators expect.", "background"],
+   ["This study investigates whether reporting tools change the decisions of controllers.", "aim"],
+   ["We find that forecasts improve only when managers trust the source.", "finding"]]},
+  {"id": "cf-trend", "group": "context_first", "sentences": [
+   ["In recent years, global trade has fallen by 5 percent.", "background"],
+   ["Suppliers increasingly face shorter contracts.", "background"],
+   ["We ask how buyers share the risk of delay.", "aim"]]},
+  {"id": "cf-stock-fact", "group": "context_first", "sentences": [
+   ["Small and medium-sized enterprises account for 99 percent of all firms in Europe.", "background"],
+   ["They play a central role in local labour markets.", "background"],
+   ["The purpose of this article is to review how they manage liquidity.", "aim"]]},
+  {"id": "cf-theory", "group": "context_first", "sentences": [
+   ["Theory predicts that higher collateral lowers the price of credit.", "background"],
+   ["Previous studies report higher prices for secured loans than for unsecured loans.", "background"],
+   ["We test both views with 90,000 contracts.", "aim"]]},
+  {"id": "cf-tension", "group": "context_first", "sentences": [
+   ["Management control systems can both support and restrict innovation.", "background"],
+   ["Scholars often treat the two functions as opposites.", "background"],
+   ["In this study, we develop a framework that joins them.", "aim"],
+   ["The framework offers managers a way to choose between controls.", "implication"]]},
+  {"id": "cf-franchise", "group": "context_first", "sentences": [
+   ["Franchising is a common form of organisation in retail and services.", "background"],
+   ["Franchisors rely on contracts to keep outlets in line.", "background"],
+   ["Research has rarely been able to observe outlets before they open.", "gap"],
+   ["I study 210 chains in four countries.", "aim|method"]]},
+  {"id": "ho-context-1", "group": "held_out", "sentences": [
+   ["Boards meet more often than they did a generation ago.", "background"],
+   ["Whether more meetings help shareholders is still debated.", "background"],
+   ["We investigate the question with minutes from 58 listed companies.", "aim"]]},
+  {"id": "ho-context-2", "group": "held_out", "sentences": [
+   ["Late payment harms small suppliers.", "background"],
+   ["Governments have responded with payment codes and fines.", "background"],
+   ["This article explores how suppliers choose between a complaint and silence.", "aim"],
+   ["Interviews with 32 owners reveal three routes.", "finding|method"]]},
+  {"id": "ho-context-3", "group": "held_out", "sentences": [
+   ["Crowdfunding attracts founders who would not approach a bank.", "background"],
+   ["The literature has focused on the amount raised.", "background"],
+   ["Our aim is to explain what happens after the campaign.", "aim"]]}
+ ]
+}

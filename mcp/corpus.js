@@ -114,6 +114,7 @@ const FIELDS = {
   management: j => (j.c || []).some(c => ["Strategy and Management", "Organizational Behavior and Human Resource Management", "Management of Technology and Innovation"].includes(c[0]) && c[1] === "1") && !/small business|entrepreneur|ventur|family business/i.test(j.t) && !(j.c || []).some(c => c[0] === "Finance")
 };
 const LICENSES = ["cc-by", "cc-by-sa", "cc0", "public-domain", "cc-by-nc", "cc-by-nd", "cc-by-nc-sa", "cc-by-nc-nd"];
+const PACE = +process.env.QUARTILE_DOWNLOAD_PACE_MS || 2000; // pause between two downloads of a topic set
 let OA_FAIL = 0;
 async function getJSON(url) { for (let i = 0; i < 4; i++) { try { const r = await fetch(url, { headers: { "User-Agent": "Quartile corpus builder (https://github.com/emsleader/quartile)" } }); if (r.ok) { OA_FAIL = 0; return r.json(); }
   if ([401, 403, 409, 429].includes(r.status)) { OA_FAIL++; say(`OpenAlex refused the request (HTTP ${r.status})` + (process.env.OPENALEX_API_KEY ? ": daily budget used up or key invalid" : ": set a free OPENALEX_API_KEY (required since February 2026)")); if (OA_FAIL >= 3) throw new Error("OpenAlex is refusing requests" + (process.env.OPENALEX_API_KEY ? " (daily budget used up?)" : "; set OPENALEX_API_KEY, a free key from openalex.org/settings/api")); return null; } } catch (e) { if (/OpenAlex is refusing/.test(e.message)) throw e; } await sleep(1500 * (i + 1)); } return null; }
@@ -178,6 +179,77 @@ async function build({ target = 500, fields = Object.keys(FIELDS), perJournal = 
   })();
   return status();
 }
+// ---------- topic sets ----------
+// A named set of papers on one topic or from one journal (Q1 or Q2), kept beside the general Q1 corpus: it has its own
+// profile and never changes the general one, so Q2 papers do not move the Q1 medians.
+const quartilesOf = list => new Map(list.filter(j => j.ty === "j").flatMap(j => (j.i || []).map(x => [x, j])));
+const stemOf = t => t.toLowerCase().trim().replace(/(ing|ees?|ors?|ed|es|e|s)$/, "");
+// on topic: a query term in the title, or at least twice in the abstract
+function onTopic(w, terms) {
+  if (!terms.length) return true;
+  const re = new RegExp("^(" + terms.map(t => stemOf(t).replace(/[^\p{L}\p{N} -]/gu, "")).filter(Boolean).join("|") + ")", "i");
+  const hits = list => list.filter(x => re.test(x));
+  if (hits((w.title || "").split(/[^\p{L}\p{N}-]+/u)).length) return true;
+  return hits(Object.keys(w.abstract_inverted_index || {})).reduce((n, k) => n + w.abstract_inverted_index[k].length, 0) >= 2;
+}
+// One open copy per paper, chosen before any download: a repository's Creative Commons copy if there is one, otherwise
+// the publisher's. A copy that is refused is counted and left.
+function openCopy(w, licenses) {
+  const open = (w.locations || []).filter(l => l && l.is_oa && l.pdf_url && licenses.includes(l.license) && l.version !== "submittedVersion");
+  const rank = l => (l.source?.type === "repository" ? 0 : 2) + (l.version === "publishedVersion" ? 0 : 1);
+  return open.sort((a, b) => rank(a) - rank(b))[0] || null;
+}
+async function buildTopic({ topic, query, issn = [], target = 30, perJournal, fromYear = 2019, newest = false, quartiles = ["Q1", "Q2"], licenses = LICENSES } = {}) {
+  const f = folder(); if (!f) throw new Error(status().note);
+  if (!/^[a-z][a-z0-9_]{2,39}$/.test(topic || "") || Object.hasOwn(FIELDS, topic) || topic === "user") throw new Error("Give the topic a short name in lower case, such as franchising (letters, digits and _).");
+  const terms = String(query || "").split("|").map(t => t.trim()).filter(Boolean), codes = issn.map(x => x.replace("-", "").toUpperCase());
+  if (!terms.length && !codes.length) throw new Error("A topic needs search words, ISSNs, or both.");
+  if (job.running) return status();
+  const cap = perJournal || (codes.length ? target : 6);
+  Object.assign(job, { running: true, phase: "downloading", done: 0, total: target, log: [], startedAt: new Date().toISOString(), error: null });
+  const keep = process.env.RENDER_EXTERNAL_URL ? setInterval(() => { if (!job.running) return clearInterval(keep); fetch(process.env.RENDER_EXTERNAL_URL + "/").catch(() => {}); }, 4 * 60 * 1000) : null;
+  const run = (async () => {
+    try {
+      const bank = quartilesOf(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "bank.json"), "utf8")));
+      const idx = readIndex(f), byDoi = new Map(idx.papers.filter(p => p.doi).map(p => [p.doi.toLowerCase(), p]));
+      const set = { query: query || null, issn, found: 0, offTopic: 0, otherQuartile: 0, noOpenCopy: 0, alreadyInCorpus: 0, downloaded: 0, refused: 0, errors: [], ran: new Date().toISOString().slice(0, 10) };
+      const before = idx.papers.filter(p => (p.topics || []).includes(topic)), took = new Map(); let got = before.length;
+      before.forEach(p => took.set(p.journal, (took.get(p.journal) || 0) + 1));
+      const save = () => { (idx.topicSets ||= {})[topic] = set; writeIndex(f, idx); };
+      fs.mkdirSync(path.join(f, "pdf", "topics", topic), { recursive: true });
+      say(`${topic}: ${got} already in the set`);
+      const filter = [`from_publication_date:${fromYear}-01-01`, "type:article", "is_oa:true", "is_retracted:false",
+        ...(codes.length ? ["primary_location.source.issn:" + codes.map(x => x.slice(0, 4) + "-" + x.slice(4)).join("|")] : []),
+        ...(terms.length ? ["title_and_abstract.search:" + terms.map(encodeURIComponent).join("|")] : [])].join(",");
+      for (let page = 1; page <= 10 && got < target; page++) {
+        const res = await getJSON(`https://api.openalex.org/works?${OA_KEY()}filter=${filter}&sort=${newest ? "publication_date:desc" : "cited_by_count:desc"}&per_page=100&page=${page}&select=doi,title,publication_year,primary_location,locations,abstract_inverted_index`);
+        const works = res?.results || []; if (!works.length) break;
+        for (const w of works) {
+          if (got >= target) break;
+          const doi = (w.doi || "").replace("https://doi.org/", ""); if (!doi) continue;
+          set.found++;
+          const journal = (w.primary_location?.source?.issn || []).map(x => bank.get(x.replace("-", ""))).find(Boolean);
+          if (!journal || !quartiles.includes(journal.q)) { set.otherQuartile++; continue; }
+          if (!onTopic(w, terms)) { set.offTopic++; continue; }
+          if ((took.get(journal.t) || 0) >= cap) continue;
+          const old = byDoi.get(doi.toLowerCase());
+          if (old) { if (!(old.topics || []).includes(topic)) { (old.topics ||= []).push(topic); old.quartile ||= journal.q; set.alreadyInCorpus++; got++; took.set(journal.t, (took.get(journal.t) || 0) + 1); save(); } continue; }
+          const copy = openCopy(w, licenses); if (!copy) { set.noOpenCopy++; continue; }
+          const file = path.join(f, "pdf", "topics", topic, safe(doi) + ".pdf"), st = await download(copy.pdf_url, file);
+          if (st !== "ok") { set.refused++; set.errors.push({ doi, journal: journal.t, host: new URL(copy.pdf_url).hostname, reason: st }); say(`skip ${doi}: ${st}`); save(); await sleep(PACE); continue; }
+          const paper = { doi, title: w.title, year: w.publication_year, journal: journal.t, quartile: journal.q, field: "topic", topics: [topic], license: copy.license, version: copy.version, source: copy.pdf_url, file: path.relative(f, file) };
+          idx.papers.push(paper); byDoi.set(doi.toLowerCase(), paper); set.downloaded++; got++; job.done++; took.set(journal.t, (took.get(journal.t) || 0) + 1); save();
+          await sleep(PACE);
+        }
+      }
+      say(`${topic}: ${got} papers, ${set.refused} refused`); save();
+      await analyse();
+    } catch (e) { job.error = e.message; say("error: " + e.message); }
+    job.running = false; job.phase = job.error ? "failed" : "done"; clearInterval(keep); report();
+  })();
+  buildTopic.running = run; // for tests
+  return status();
+}
 // Measure every paper in the folder (downloaded or added by the user) and write corpus-profile.json
 // Starts the analysis in the background and returns at once (hosted clients time out on long calls).
 function analyseInBackground() {
@@ -196,11 +268,13 @@ async function analyse() {
   job.phase = "analysing";
   const idx = readIndex(f);
   const known = new Set(idx.papers.map(p => p.file));
+  // Quartile's own memory (QUARTILE_HOME) may be on the same disk: it is never read as a paper
+  const home = process.env.QUARTILE_HOME ? path.resolve(process.env.QUARTILE_HOME) : null;
   function scan(dir) {
     for (const e of fs.readdirSync(dir, { withFileTypes:true })) {
       const file = path.join(dir, e.name), rel = path.relative(f, file);
       if (e.isDirectory()) {
-        if (!["text","measures","lost+found"].includes(rel)) scan(file);
+        if (!["text","measures","lost+found"].includes(rel) && !e.name.startsWith(".") && file !== home) scan(file);
       } else if (e.isFile() && /\.(pdf|docx|md|txt)$/i.test(rel) && !/\.quartile\.txt$/i.test(rel) && !known.has(rel)) {
         const field = rel.split(path.sep)[rel.startsWith("pdf/") ? 1 : 0];
         idx.papers.push({ file:rel, title:e.name, field:Object.hasOwn(FIELDS,field) ? field : "user", license:"user file" });
@@ -220,7 +294,7 @@ async function analyse() {
       const stat = fs.statSync(file);
       if (!stat.isFile() || !fs.realpathSync(file).startsWith(fs.realpathSync(f) + path.sep)) throw new Error("Invalid input file");
       if (stat.size > 30000000) throw new Error("File exceeds 30 MB");
-      const key = [stat.size,stat.mtimeMs].join("/");
+      const key = [stat.size,stat.mtimeMs,SM.VERSION].join("/"); // measured again when the file or the way of counting changes
       const saved = read(dest,null);
       if (saved?.m && saved.key === key) record = saved;
       else {
@@ -243,8 +317,11 @@ async function analyse() {
     }
   }
   writeIndex(f, idx);
-  const profile = { built: new Date().toISOString().slice(0, 10), note: "Measurements of full-text papers in your private corpus folder. No text is stored here.", n: measured.length, overall: summarise(measured), fields: {} };
-  for (const field of [...new Set(measured.map(p => p.field))]) { const ps = measured.filter(p => p.field === field); if (ps.length >= 10) profile.fields[field] = summarise(ps); }
+  // papers added only for a topic set stay out of the general Q1 profile
+  const general = measured.filter(p => p.field !== "topic");
+  const profile = { built: new Date().toISOString().slice(0, 10), measures: SM.VERSION, note: "Measurements of full-text papers in your private corpus folder. No text is stored here.", n: general.length, overall: summarise(general), fields: {}, topics: {} };
+  for (const field of [...new Set(general.map(p => p.field))]) { const ps = general.filter(p => p.field === field); if (ps.length >= 10) profile.fields[field] = summarise(ps); }
+  for (const topic of [...new Set(measured.flatMap(p => p.topics || []))]) { const ps = measured.filter(p => (p.topics || []).includes(topic)); if (ps.length >= 10) profile.topics[topic] = summarise(ps); }
   atomic(path.join(f, "corpus-profile.json"), JSON.stringify(profile, null, 1));
   fs.rmSync(marker,{force:true});
   if (fs.existsSync(path.join(f,"initial-build.json"))) atomic(path.join(f,"initial-build.json"),"null");
@@ -266,7 +343,13 @@ function status() {
     if (result.m.recognised < 3 || result.m.totalWords < 1500) excluded.push(p.file);
   }
   const disk = fs.statfsSync(f);
-  return { available:true, folder:f, freeBytes:disk.bavail*disk.bsize, papers:idx.papers.length, byField,
+  const topics = {};
+  for (const [name, { errors: refusals, ...set }] of Object.entries(idx.topicSets || {})) {
+    const papers = idx.papers.filter(p => (p.topics || []).includes(name)), hosts = {};
+    for (const x of refusals || []) { const k = x.host + ": " + x.reason; hosts[k] = (hosts[k] || 0) + 1; }
+    topics[name] = { papers:papers.length, q1:papers.filter(p => p.quartile === "Q1").length, q2:papers.filter(p => p.quartile === "Q2").length, inProfile:prof?.topics?.[name]?.n || 0, lastRun:set, refusedBy:hosts };
+  }
+  return { available:true, folder:f, freeBytes:disk.bavail*disk.bsize, papers:idx.papers.length, byField, topics,
     measured, maxExtractionKiB, errors, downloadErrors:idx.downloadErrors || [], excluded, profilePapers:prof?.n || 0, profileBuilt:prof?.built || null,
     job:{ ...job, log:undefined, recent:job.log.slice(-12) } };
 }
@@ -310,14 +393,16 @@ function exportProfile() {
   const sources = idx.papers.filter(p => p.doi).map(p => {
     const result = read(path.join(f,"measures",p.file+".json"),null);
     return { doi:p.doi, title:p.title, journal:p.journal, year:p.year, field:p.field,
-      license:p.license, words:result?.m?.totalWords, measured:!!result?.m };
+      license:p.license, ...(p.topics ? { topics:p.topics, quartile:p.quartile } : {}), words:result?.m?.totalWords, measured:!!result?.m };
   });
   return { profile: { ...prof, note: "Measurements of open-access, Creative-Commons-licensed Q1 articles, section by section. No text is stored; see corpus-sources.json for the papers." }, sources };
 }
-const LAB = { share: "share of the paper", paragraphWords: "words per paragraph", citationsPer1k: "citations per 1,000 words", meanSentence: "mean sentence length", weShare: "'we' sentences", passiveShare: "passive sentences", hedgesPer100: "hedges per 100 words", causalPer100: "causal verbs per 100 words", stockPer1k: "stock words per 1,000", longSentenceShare: "sentences over 35 words", words: "words", paragraphs: "paragraphs" };
+const LAB = { share: "share of the paper", paragraphWords: "words per paragraph", citationsPer1k: "citations per 1,000 words", meanSentence: "mean sentence length", weShare: "'we' or 'I' sentences", passiveShare: "passive sentences", hedgesPer100: "hedges per 100 words", causalPer100: "causal verbs per 100 words", stockPer1k: "stock words per 1,000", longSentenceShare: "sentences over 35 words", words: "words", paragraphs: "paragraphs" };
 function compare(text, field) {
   const P = loadCorpusProfile(); if (!P) return { error: status().available ? "No corpus profile yet. Run corpus_build or corpus_analyse first." : status().note };
-  const prof = (field && P.fields[field]) || P.overall, m = measurePaper(text), rows = [], gaps = [];
+  const own = field && (P.fields[field] || P.topics?.[field]);
+  if (field && !own && !Object.hasOwn(FIELDS, field)) return { error: `No profile for "${field}". Available: ${[...Object.keys(P.fields), ...Object.keys(P.topics || {})].join(", ") || "all papers together"}.` };
+  const prof = own || P.overall, m = measurePaper(text), rows = [], gaps = [];
   for (const role of ROLES) {
     const pr = prof.roles[role], mine = m.roles[role]; if (!pr) continue;
     if (!mine) { if (pr.present > 0.7) gaps.push({ role, label: "section present", value: "missing", median: `${Math.round(pr.present * 100)}% of corpus papers have it`, size: 3 }); continue; }
@@ -331,7 +416,7 @@ function compare(text, field) {
   const intro = m.roles.introduction, notes = [];
   if (intro && prof.roles.introduction && prof.roles.introduction.firstParagraphMove) { const top = Object.entries(prof.roles.introduction.firstParagraphMove)[0], mineFirst = (intro.paragraphMoves || "").split(">")[0]; if (top && mineFirst !== top[0]) notes.push(`Your introduction opens with "${mineFirst}"; ${Math.round(top[1] * 100)}% of corpus introductions open with "${top[0]}".`); }
   notes.push(`Paper length: ${m.totalWords} words; corpus median ${prof.totalWords.median} (middle half ${prof.totalWords.p25}-${prof.totalWords.p75}).`);
-  return { kind: "corpus", profile: { field: field || "all", n: prof.n, built: P.built }, distance: +(100 * gaps.length / Math.max(rows.length + gaps.filter(g => g.value === "missing").length, 1)).toFixed(0), largestGaps: gaps.slice(0, 5), table: rows, notes, recognisedSections: Object.keys(m.roles) };
+  return { kind: "corpus", profile: { field: own ? field : "all", n: prof.n, built: P.built }, distance: +(100 * gaps.length / Math.max(rows.length + gaps.filter(g => g.value === "missing").length, 1)).toFixed(0), largestGaps: gaps.slice(0, 5), table: rows, notes, recognisedSections: Object.keys(m.roles) };
 }
 // ---------- search: closest passages and papers (TF-IDF over paragraphs) ----------
 let INDEX = null;
@@ -368,5 +453,5 @@ async function originality(text) {
   return { kind: "originality", pass: hits.length === 0, sentencesChecked: sents.length, overlapping: hits, rule: "Rewrite any flagged sentence in your own words. Quartile uses the corpus for patterns (structure, length, moves, voice), never for wording." };
 }
 async function sentenceLookup() { if (!folder()) return null; if (!GRAMS) await buildGrams(); return s => { const w = normW(s); let run = 0, max = 0, at = -1; for (let k = 0; k + NG <= w.length; k++) { const i = GRAMS.get(w.slice(k, k + NG).join(" ")); if (i !== undefined) { run++; if (run > max) { max = run; at = i; } } else run = 0; } if (!max) return null; const d = INDEX.docs[at]; return { id: d.p.doi || d.p.file, title: (d.p.title || "corpus paper") + (d.p.doi ? " (doi:" + d.p.doi + ")" : ""), covered: Math.min(1, (max + NG - 1) / w.length) }; }; }
-export { analyseInBackground, benchmark, exportProfile, loadCorpusProfile, sentenceLookup, build, analyse, status, compare, search, originality, measurePaper, fileText, pdfToText, summarise };
-export default { resume, analyseInBackground, benchmark, exportProfile, loadCorpusProfile, sentenceLookup, build, analyse, status, compare, search, originality, measurePaper, fileText, pdfToText, summarise };
+export { analyseInBackground, benchmark, exportProfile, loadCorpusProfile, sentenceLookup, build, buildTopic, analyse, status, compare, search, originality, measurePaper, fileText, pdfToText, summarise };
+export default { resume, analyseInBackground, benchmark, exportProfile, loadCorpusProfile, sentenceLookup, build, buildTopic, analyse, status, compare, search, originality, measurePaper, fileText, pdfToText, summarise };

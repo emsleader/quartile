@@ -16,7 +16,7 @@ const read = f => JSON.parse(fs.readFileSync(new URL("../../data/" + f, import.m
 // feature map: author measure → Q1 corpus measure (section role or abstract profile)
 export const FEATURES = {
   mean_sentence_words: { corpus: "meanSentence", abstract: "meanSentence", author: d => d.mean_sentence_words },
-  we_share: { corpus: "weShare", abstract: "weShare", author: d => d.we_per_sentence },
+  we_share: { corpus: "weShare", abstract: "weShare", author: d => d.author_per_sentence ?? d.we_per_sentence },
   passive_share: { corpus: "passiveShare", abstract: "passiveShare", author: d => d.passive_share },
   paragraph_words: { corpus: "paragraphWords", abstract: null, author: d => d.paragraph_words },
 };
